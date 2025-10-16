@@ -1,0 +1,5 @@
+describe "Estanciero Test" {
+    test "True es true" {
+        assert.that(true)
+    }
+}
