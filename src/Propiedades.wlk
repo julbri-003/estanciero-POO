@@ -1,11 +1,24 @@
-import ./src/Jugadores.wlk
+import Casilleros.*
 
 class Propiedad{
-    //var duenio= banco
+    var duenio = banco
+
+    method paso(unJugador){
+
+    }
+
+    method cayo(unJugador){
+        if (duenio = banco){
+            unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
+        }
+        if (duenio != unJugador){
+            unJugador.pagarRenta(duenio,self.rentaPara(unJugador))
+        }
+    }
 
 }
 
-class Campo{
+class Campo inherits Propiedad{
     const rentaFija =
     var costoEstancia =
     var cantidadDeEstancias =
@@ -59,7 +72,7 @@ class Provincia{
     }
 }
 
-class Empresa{
+class Empresa inherits Propiedad{
     var duenio = ""
 
     method sosEmpresa() = true

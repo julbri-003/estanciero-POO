@@ -1,30 +1,54 @@
 class Jugador{
-    var dinero =
-    const propiedades = #{}
+  var dinero =
+  var propiedades = #{}
+  var casilleroActual
 
+  method tirarDados() {
+    return 0.randomUpTo(7) + 0.randomUpTo(7) //puede ser 1 en vez de 0
+  }
 
-    method pagar(monto) {
-      
+  method moverse(casilleros){
+    self.pasarPorTodos(casilleros)
+    self.caerEnElUltimo(casilleros)
+  }
+
+  method pasarPorTodos(casilleros){
+    casilleros.forEach({casillero => casillero.paso(self)})
+  }
+
+  method caerEnElUltimo(casilleros) {
+    casilleros.last().cayo(self)
+    casilleroActual = casilleros.last()
+  }
+  
+  method pagarA(alguien, monto){
+    if(!self.puedePagar(monto)){
+      throw new Exception (message="No lo puede pagar")
     }
-
-    method cobrar(monto) {
-      
+    if(self.puedePagar(monto)){
+      dinero -= monto
+      alguien.cobrar(monto)
     }
+  }
 
-    
-    method pagarA(alguien, monto){
+  method cobrar(monto){
+    dinero += monto
+  }
 
-    }
+  method puedePagar(monto){
+    return monto <= dinero
+  }
 
-   method tirarDados() {
-     return 0.randomUpTo(7) + 0.randomUpTo(7) //puede ser 1 en vez de 0
-   }
+  method comprarPropiedad(propiedad, precio){
 
-   method pagarCostoDeEstancia(costoEstancia){}
+  }
 
-   method cantidadDeEmpresas(){
+
+  method pagarCostoDeEstancia(costoEstancia){}
+
+  method cantidadDeEmpresas(){
     propiedades.count{propiedad => propiedad.sosEmpresa()}
-   }
+  }
 
    
 }

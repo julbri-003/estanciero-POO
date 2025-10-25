@@ -1,6 +1,10 @@
+import Tablero.*
+import Jugadores.*
+
 class Juego {
   const property jugadores = []
   var property estaTerminado = false
+  var tablero
 
   method empezar() {
     if (not self.estaTerminado()) {
@@ -9,6 +13,8 @@ class Juego {
   }
 
   method queJuegue(unJugador) {
-  	// TODO: Hacer
+    unJugador.moverse(
+      tablero.casillerosDesdeHasta(unJugador.tuCasilleroActual(), unJugador.tirarDados()))
+
   }
 }
