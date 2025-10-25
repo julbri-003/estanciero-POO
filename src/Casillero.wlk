@@ -1,38 +1,24 @@
 class Casillero{
-    var tipo
-    method paso(unJugador){
-       tipo.paso(unJugador)
-    }
-
-    //unJugador.cobrar(tipo.cantidadAlPasar())
-
-    method cayo(unJugador){
-        tipo.cayo(unJugador)
-    }
-}
-
-class Salida{
-    method paso(unJugador){
-        unJugador.cobrar(5000)
-    }
+    method paso(unJugador){} 
 
     method cayo(unJugador){}
 }
 
-class Premio{
+object salida inherits Casillero{
 
-    method paso(unJugador){}
-    
-    method cayo(unJugador){
+    override method paso(unJugador){
+        unJugador.cobrar(5000)
+    }
+}
+
+class Premio inherits Casillero{
+
+    override method cayo(unJugador){
         unJugador.cobrar(2500)
     }
 }
 
-class Prision{
-    method paso(unJugador){}
-    
-    method cayo(unJugador){}
+object prision inherits Casillero{
 
-    
 }
 

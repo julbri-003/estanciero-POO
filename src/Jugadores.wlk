@@ -1,3 +1,4 @@
+import Banco.*
 class Jugador{
   var dinero =
   var propiedades = #{}
@@ -46,7 +47,7 @@ class Jugador{
   }
 
   method irAPrision(){
-    casilleroActual = prision
+    casilleroActual = prision //estara bien?
     enPrision = true
     turnosParaSalir = 3
   }

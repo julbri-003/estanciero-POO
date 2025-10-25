@@ -1,13 +1,10 @@
-import Casilleros.*
+import Casillero.*
+import Banco.*
 
-class Propiedad{
+class Propiedad inherits Casillero{
     var duenio = banco
 
-    method paso(unJugador){
-
-    }
-
-    method cayo(unJugador){
+    override method cayo(unJugador){
         if (duenio == banco){
             unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
          }
@@ -15,6 +12,8 @@ class Propiedad{
             unJugador.pagarRenta(duenio, self.rentaPara(unJugador))
         }
     }
+
+    method rentaPara()
 
 }
 
@@ -73,9 +72,8 @@ class Provincia{
 }
 
 class Empresa inherits Propiedad{
-    var duenio = ""
 
-    method sosEmpresa() = true
+    method sosEmpresa() {true}
 
     method rentaPara(jugadorQueCayo){
         return 
