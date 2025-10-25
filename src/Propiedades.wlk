@@ -13,15 +13,15 @@ class Propiedad inherits Casillero{
         }
     }
 
-    method rentaPara()
+    method rentaPara(h){}
 
 }
 
 class Campo inherits Propiedad{
-    const rentaFija =
-    var costoEstancia =
-    var cantidadDeEstancias =
-    const provincia = 
+    const rentaFija 
+    var costoEstancia 
+    var cantidadDeEstancias 
+    const provincia 
 
     method sosEmpresa() = false
 
@@ -33,10 +33,10 @@ class Campo inherits Propiedad{
         }
     }
 
-    method construirEstancia(duenio){
-        if(provincia.validarConstruccionEn(duenio, self)){
+    method construirEstancia(duenioDeEstancia){
+        if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
             cantidadDeEstancias += 1
-            duenio.pagarCostoDeEstancia(costoEstancia)
+            duenioDeEstancia.pagarCostoDeEstancia(costoEstancia)
         }
         
     }

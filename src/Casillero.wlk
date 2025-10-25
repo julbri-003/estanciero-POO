@@ -12,11 +12,14 @@ object salida inherits Casillero{
 }
 
 class Premio inherits Casillero{
+    var montoDePremio 
 
     override method cayo(unJugador){
-        unJugador.cobrar(2500)
+        unJugador.cobrar(montoDePremio)
     }
 }
+
+const premioGanadero = new Premio(montoDePremio=2500)
 
 object prision inherits Casillero{
 
