@@ -2,10 +2,55 @@ class Jugador{
   var dinero =
   var propiedades = #{}
   var casilleroActual
+  var dobles = 0
+  var enPrision = false
+  var turnosParaSalir = 0
 
   method tirarDados() {
-    return 0.randomUpTo(7) + 0.randomUpTo(7) //puede ser 1 en vez de 0
+    if(!enPrision){
+      var dado1= 0.randomUpTo(7) //puede ser 1 en vez de 0
+      var dado2= 0.randomUpTo(7)
+
+      if (dado1 == dado2){
+        dobles +=1
+        if (dobles== 2){
+          self.irAPrision()
+        }
+        else{self.devolverSuma(dado1 + dado2)
+        }        
+      }
+      else{
+        dobles = 0
+        self.devolverSuma(dado1 + dado2)
+      }
+    }
+    else{
+      self.intentarTirarDobles()
+    }
+    
   }
+
+  method devolverSuma(sumaDeDados)= sumaDeDados
+
+  method intentarTirarDobles(){
+    var dado1= 0.randomUpTo(7) //puede ser 1 en vez de 0
+    var dado2=0.randomUpTo(7)
+
+    if(dado1 == dado2){
+      enPrision= false
+      turnosParaSalir = 0
+    }
+    else{
+      turnosParaSalir -=1
+    }
+  }
+
+  method irAPrision(){
+    casilleroActual = prision
+    enPrision = true
+    turnosParaSalir = 3
+  }
+
 
   method moverse(casilleros){
     self.pasarPorTodos(casilleros)
@@ -43,8 +88,9 @@ class Jugador{
 
   }
 
-
-  method pagarCostoDeEstancia(costoEstancia){}
+  method pagarCostoDeEstancia(costoEstancia){
+    self.pagarA(banco, costoEstancia)
+  }
 
   method cantidadDeEmpresas(){
     propiedades.count{propiedad => propiedad.sosEmpresa()}

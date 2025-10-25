@@ -8,11 +8,11 @@ class Propiedad{
     }
 
     method cayo(unJugador){
-        if (duenio = banco){
+        if (duenio == banco){
             unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
-        }
-        if (duenio != unJugador){
-            unJugador.pagarRenta(duenio,self.rentaPara(unJugador))
+         }
+        else if (duenio != unJugador){
+            unJugador.pagarRenta(duenio, self.rentaPara(unJugador))
         }
     }
 
@@ -51,7 +51,7 @@ class Campo inherits Propiedad{
 class Provincia{
     const campos = #{}
 
-    method construiEstanciaEn(duenio, campo) =
+    method validarConstruccionEn(duenio, campo) =
     self.monopolioDe(duenio) && self.construccionPareja(campo)
     
     
@@ -77,11 +77,9 @@ class Empresa inherits Propiedad{
 
     method sosEmpresa() = true
 
-    rentaPara(jugadorQueCayo){
+    method rentaPara(jugadorQueCayo){
         return 
         jugadorQueCayo.tirarDados() * 30.000 * duenio.cantidadDeEmpresas()
     }
-
-
     
 }

@@ -7,9 +7,17 @@ class Juego {
   var tablero
 
   method empezar() {
-    if (not self.estaTerminado()) {
+    if (!self.estaTerminado()) {
       jugadores.forEach { jugador => self.queJuegue(jugador) }
     }
+  }
+  
+  method terminar(){
+    estaTerminado = true
+  }
+
+  method estaTerminado(){
+    return estaTerminado
   }
 
   method queJuegue(unJugador) {

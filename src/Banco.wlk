@@ -1,4 +1,4 @@
-object banco{
+class Banco{
     var dinero 
     
     method cantidadDeEmpresas(){

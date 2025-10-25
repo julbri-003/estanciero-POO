@@ -11,7 +11,7 @@ class Casillero{
     }
 }
 
-object salida{
+class Salida{
     method paso(unJugador){
         unJugador.cobrar(5000)
     }
@@ -20,7 +20,19 @@ object salida{
 }
 
 class Premio{
+
+    method paso(unJugador){}
+    
     method cayo(unJugador){
         unJugador.cobrar(2500)
     }
 }
+
+class Prision{
+    method paso(unJugador){}
+    
+    method cayo(unJugador){}
+
+    
+}
+
