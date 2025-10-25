@@ -13,7 +13,7 @@ class Propiedad inherits Casillero{
         }
     }
 
-    method rentaPara(h){}
+    method rentaPara(){}
 
 }
 
@@ -25,14 +25,6 @@ class Campo inherits Propiedad{
 
     method sosEmpresa() = false
 
-    method valorDeRenta(){
-        if(cantidadDeEstancias > 0){
-            return 2**(cantidadDeEstancias) * rentaFija
-        }else{
-            return rentaFija
-        }
-    }
-
     method construirEstancia(duenioDeEstancia){
         if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
             cantidadDeEstancias += 1
@@ -41,8 +33,12 @@ class Campo inherits Propiedad{
         
     }
 
-    method rentaPara(jugadorQueCayo){
-        return self.valorDeRenta()
+     method rentaPara(jugadorQueCayo){
+         if(cantidadDeEstancias > 0){
+            return 2**(cantidadDeEstancias) * rentaFija
+        }else{
+            return rentaFija
+        }
     }
     
 }
