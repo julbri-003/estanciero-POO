@@ -4,7 +4,7 @@ import Jugadores.*
 class Juego {
   const property jugadores = []
   var property estaTerminado = false
-  var tablero
+  const tablero
 
   method empezar() {
     if (!self.estaTerminado()) {
