@@ -35,8 +35,8 @@ class Jugador{
   method devolverSuma(sumaDeDados)= sumaDeDados
 
   method intentarTirarDobles(){
-    const dado1= 0.randomUpTo(7) //puede ser 1 en vez de 0
-    const dado2=0.randomUpTo(7)
+    const dado1= 1.randomUpTo(7) 
+    const dado2=1.randomUpTo(7)
 
     if(dado1 == dado2){
       enPrision= false
