@@ -38,7 +38,7 @@ class Propiedad inherits Casillero{
 class Campo inherits Propiedad{
     const rentaFija 
     var costoEstancia 
-    var cantidadDeEstancias 
+    var cantidadDeEstancias = 0
     const provincia
 
     method sosEmpresa() = false
@@ -46,6 +46,10 @@ class Campo inherits Propiedad{
     method duenio(){
         return duenio
     }
+
+    method cantidadDeEstancias()=cantidadDeEstancias
+
+    method costoDeEstancia()= costoEstancia
 
     method costoPorEstancias(){
         return costoEstancia * cantidadDeEstancias
@@ -87,7 +91,11 @@ class Campo inherits Propiedad{
 }
 
 class Provincia{
-    const campos = #{}
+    var campos = #{}
+
+    method sumaCampos(camposNuevos){
+        campos = campos + camposNuevos
+    }
 
     method validarConstruccionEn(duenio, campo) =
     self.monopolioDe(duenio) && self.construccionPareja(campo)
@@ -110,8 +118,10 @@ class Provincia{
     }
 }
 
+const gobierno = new GrupoEmpresarial()
+
 class Empresa inherits Propiedad{
-    var grupoEmpresarial
+    var grupoEmpresarial = gobierno
 
     method sosEmpresa() = true
 

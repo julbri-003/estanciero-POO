@@ -5,13 +5,17 @@ import Estrategias.*
 class Jugador{
   var dinero 
   var propiedades = #{}
-  var casilleroActual
+  var casilleroActual = 0
   var doblesSeguidos = 0
-  const dado1
-  const dado2
+  const dado1 = new Dado()
+  const dado2 = new Dado()
   var enPrision = false
   var turnosParaSalir = 0
-  var estrategiaDeCompra 
+  var estrategiaDeCompra = new Standard()
+
+  method dinero()=dinero
+
+  method propiedades() = propiedades
 
 // === TIRAR DADOS E IR A PRISIÓN ===
 
@@ -115,17 +119,17 @@ class Jugador{
     return monto <= dinero
   }
 // ===== COMPRAR PROPIEDAD ======
-
-  method comprarPropiedadSegúnEstrategia(propiedad, precio, banco){
-    estrategiaDeCompra.comprarPropiedad(propiedad, precio, banco, self)
+//saque banco de las funciones pq es WKO
+  method comprarPropiedadSegúnEstrategia(propiedad, precio){
+    estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
   }
 
-  method comprarPropiedad(propiedad, precio, banco){
+  method comprarPropiedad(propiedad, precio){
     banco.venderPropiedad(propiedad)
-    self.adquirirPropiedad(propiedad, precio, banco)
+    self.adquirirPropiedad(propiedad, precio)
   }
 
-  method adquirirPropiedad(propiedad, precio, banco){
+  method adquirirPropiedad(propiedad, precio){
     self.pagarA(banco, precio)
     propiedades.add(propiedad)
     propiedad.cambiarDuenio(self)
@@ -149,8 +153,12 @@ class Jugador{
   }
 
   method cantidadDeEmpresas(){
-    propiedades.count{propiedad => propiedad.sosEmpresa()}
+    return propiedades.count{propiedad => propiedad.sosEmpresa()}
   }
 
    
+}
+
+class Dado {
+  method tirar() = 1.randomUpTo(7)  
 }

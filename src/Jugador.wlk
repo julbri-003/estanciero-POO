@@ -1,9 +1,10 @@
+import Estrategias.*
 import Casillero.*
 
 class Jugador{
   var dinero 
   var propiedades = #{}
-  var casilleroActual
+  var casilleroActual = 0
   var dobles = 0
   var enPrision = false
   var turnosParaSalir = 0

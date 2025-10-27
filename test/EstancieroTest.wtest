@@ -1,5 +1,79 @@
+import src.Banco.*
+import src.Jugadores.*
+import src.Propiedades.*
+import src.Juego.*
+import src.Tablero.*
+import src.Estrategias.*
+import src.excepcion.*
+import src.Casillero.*
+
+
 describe "Estanciero Test" {
+
+    const pepe = new Jugador (dinero=100)
+    const chacagiales = new Provincia ()
+    const campo1 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
+    const campo2 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
+    const campo3 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
+    const empresa1 = new Empresa()
+    const empresa2 = new Empresa()
+
     test "True es true" {
         assert.that(true)
     }
+
+    test "Obtener la coleccion de duenios de una provincia"{
+        chacagiales.sumaCampos(#{campo1, campo2, campo3})
+        pepe.adquirirPropiedad(campo1, 0)
+        pepe.adquirirPropiedad(campo3, 0)
+        assert.equals([pepe, banco, pepe], chacagiales.dueniosDeCampos())
+    }
+
+    test "Agregar estancia a campo: validar que se puede, que el duenio pague lo correspondiente al banco"{
+        chacagiales.sumaCampos(#{campo1, campo2, campo3})
+        pepe.adquirirPropiedad(campo1, 0)
+        pepe.adquirirPropiedad(campo3, 0)
+        pepe.adquirirPropiedad(campo2, 0)
+        
+        assert.that(chacagiales.monopolioDe(pepe))
+        assert.that(chacagiales.construccionPareja(campo1))
+        assert.that(chacagiales.validarConstruccionEn(pepe, campo1))
+        campo1.construirEstancia(pepe)
+        assert.equals(campo1.cantidadDeEstancias(), 1)
+        assert.equals(pepe.dinero(), 100 - campo1.costoDeEstancia())
+
+    }
+
+    test "Hacer que las propiedades entiendan el mensaje sosEmpresa: campos devuelven false, empresa devuelven true"{
+        pepe.adquirirPropiedad(campo1, 0)
+        pepe.adquirirPropiedad(campo3, 0)
+        pepe.adquirirPropiedad(campo2, 0)
+        pepe.adquirirPropiedad(empresa1, 0)
+        pepe.adquirirPropiedad(empresa2, 0)
+
+        assert.that(!campo1.sosEmpresa())
+        assert.that(empresa1.sosEmpresa())
+        const propiedades = pepe.propiedades()
+        assert.equals(propiedades.map{propiedad => propiedad.sosEmpresa()}, [false, false, false, true, true])
+    }
+
+    test "Saber cantidad de empresas que tiene un jugador"{
+        pepe.adquirirPropiedad(campo1, 0)
+        pepe.adquirirPropiedad(campo3, 0)
+        pepe.adquirirPropiedad(campo2, 0)
+        assert.equals(pepe.cantidadDeEmpresas(), 0)
+
+        pepe.adquirirPropiedad(empresa1, 0)
+        pepe.adquirirPropiedad(empresa2, 0)
+
+        const propiedades = pepe.propiedades()
+        assert.equals(pepe.cantidadDeEmpresas(), 2)
+    }
+
+    test "que un jugador entienda: tirar dados. esto produce la suma de dos número entre 1 y 6"{
+        const numero = pepe.tirarDados()
+        assert.that(numero.between(1, 12))
+    }
+
+
 }
