@@ -11,6 +11,8 @@ class Jugador{
   var turnosParaSalir = 0
   var estrategiaDeCompra 
 
+// === TIRAR DADOS E IR A PRISIÓN ===
+
   method tirarDados() {
     if(!enPrision){
       const dado1= 0.randomUpTo(7) //puede ser 1 en vez de 0
@@ -56,6 +58,7 @@ class Jugador{
     turnosParaSalir = 3
   }
 
+// === MOVERSE EN TABLERO ===
 
   method moverse(casilleros){
     self.pasarPorTodos(casilleros)
@@ -70,6 +73,9 @@ class Jugador{
     casilleros.last().cayo(self)
     casilleroActual = casilleros.last()
   }
+
+
+// === PAGAR E HIPOTECAR ===
   
   method pagarA(alguien, monto){
     if(!self.puedePagar(monto)){
@@ -88,7 +94,9 @@ class Jugador{
   }
 
   method hipotecar(){
-    banco.hipotecame(propiedades.first(), self)
+    const propiedad = propiedades.first()
+    propiedades.remove(propiedad)
+    banco.hipotecame(propiedad, self)
   }
 
   method cobrar(monto){

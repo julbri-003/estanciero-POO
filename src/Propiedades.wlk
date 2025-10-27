@@ -14,7 +14,7 @@ class Propiedad inherits Casillero{
         }
     }
 
-    method rentaPara(){}
+    method rentaPara(unJugador)
 
     method cambiarDuenio(jugador) {
       duenio = jugador
@@ -62,7 +62,7 @@ class Campo inherits Propiedad{
         }
     }
 
-    method rentaPara(jugadorQueCayo){
+    override method rentaPara(jugadorQueCayo){
         if(hipotecada){
             return rentaFija*1.5
             hipotecada=false
@@ -113,9 +113,9 @@ class Provincia{
 class Empresa inherits Propiedad{
     var grupoEmpresarial
 
-    method sosEmpresa() {true}
+    method sosEmpresa() = true
 
-    method rentaPara(jugadorQueCayo){
+    override method rentaPara(jugadorQueCayo){
         return jugadorQueCayo.tirarDados() * 30.000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
     }
 
@@ -135,7 +135,7 @@ class Empresa inherits Propiedad{
         return self.duenio() == banco
     }
     
-    method otroDuenio(jugador){
+    method otroDuenioAparteDe(jugador){
         return self.duenio()!= jugador && !self.sinDuenio()
     }
 }
@@ -148,6 +148,6 @@ class GrupoEmpresarial{
     }
 
     method existeOtroDuenio() {
-      return empresasEnJuego.any{empresa => empresa.otroDuenio(self)}
+      return empresasEnJuego.any{empresa => empresa.otroDuenioAparteDe(self)}
     }
 }
