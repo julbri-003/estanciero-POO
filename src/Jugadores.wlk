@@ -1,5 +1,7 @@
 import Banco.*
 import Casillero.*
+import Estrategias.*
+
 class Jugador{
   var dinero 
   var propiedades = #{}
@@ -7,6 +9,7 @@ class Jugador{
   var dobles = 0
   var enPrision = false
   var turnosParaSalir = 0
+  var estrategiaDeCompra 
 
   method tirarDados() {
     if(!enPrision){
@@ -70,12 +73,22 @@ class Jugador{
   
   method pagarA(alguien, monto){
     if(!self.puedePagar(monto)){
-      throw new Exception (message="No lo puede pagar")
+      if(propiedades.isEmpty()){
+        throw new Exception (message="No lo puede pagar")
+      }
+      else{
+        self.hipotecar()
+        self.pagarA(alguien, monto)
+      }
     }
     if(self.puedePagar(monto)){
       dinero -= monto
       alguien.cobrar(monto)
     }
+  }
+
+  method hipotecar(){
+    banco.hipotecame(propiedades.first(), self)
   }
 
   method cobrar(monto){
@@ -85,10 +98,35 @@ class Jugador{
   method puedePagar(monto){
     return monto <= dinero
   }
+// ===== COMPRAR PROPIEDAD ======
 
-  method comprarPropiedad(propiedad, precio){
-
+  method comprarPropiedadSegúnEstrategia(propiedad, precio, banco){
+    estrategiaDeCompra.comprarPropiedad(propiedad, precio, banco, self)
   }
+
+  method comprarPropiedad(propiedad, precio, banco){
+    banco.venderPropiedad(propiedad)
+    self.adquirirPropiedad(propiedad, precio, banco)
+  }
+
+  method adquirirPropiedad(propiedad, precio, banco){
+    self.pagarA(banco, precio)
+    propiedades.add(propiedad)
+    propiedad.cambiarDuenio(self)
+  }
+
+  method garcarizate(){
+    estrategiaDeCompra = new Garca()
+  }
+
+  method imperializate(){
+    estrategiaDeCompra = new Imperialista()
+  }
+
+  method standarizate(){
+    estrategiaDeCompra = new Standard()
+  }
+////////////////////////////////
 
   method pagarCostoDeEstancia(costoEstancia){
     self.pagarA(banco, costoEstancia)

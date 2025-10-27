@@ -3,6 +3,7 @@ import Banco.*
 
 class Propiedad inherits Casillero{
     var duenio = banco
+    var hipotecada = false
 
     override method cayo(unJugador){
         if (duenio == banco){
@@ -15,29 +16,71 @@ class Propiedad inherits Casillero{
 
     method rentaPara(){}
 
+    method cambiarDuenio(jugador) {
+      duenio = jugador
+    }
+
+    method fuisteHipotecada(){
+        hipotecada = true
+    }
+
+    method rentaSegunHipoteca(){
+       if(hipotecada){
+        hipotecada = false //valor y devuelve 
+        return 1.5
+       }
+       else{
+        return 1
+       }
+    }
 }
 
 class Campo inherits Propiedad{
     const rentaFija 
     var costoEstancia 
     var cantidadDeEstancias 
-    const provincia 
+    const provincia
 
     method sosEmpresa() = false
+
+    method duenio(){
+        return duenio
+    }
+
+    method costoPorEstancias(){
+        return costoEstancia * cantidadDeEstancias
+    }
+
+    method valorTotalDePropiedad(){
+        return rentaFija + self.costoPorEstancias()
+    }
 
     method construirEstancia(duenioDeEstancia){
         if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
             cantidadDeEstancias += 1
             duenioDeEstancia.pagarCostoDeEstancia(costoEstancia)
         }
-        
     }
 
-     method rentaPara(jugadorQueCayo){
-         if(cantidadDeEstancias > 0){
+    method rentaPara(jugadorQueCayo){
+        if(hipotecada){
+            return rentaFija*1.5
+            hipotecada=false
+        }
+        else{
+            if(cantidadDeEstancias > 0){
             return 2**(cantidadDeEstancias) * rentaFija
         }else{
             return rentaFija
+        }
+        }
+    }
+
+    method rentaPara2(jugadorQueCayo){
+        if(cantidadDeEstancias > 0){
+            return (2**cantidadDeEstancias) * rentaFija
+        }else{
+            return rentaFija * (self.rentaSegunHipoteca())
         }
     }
     
@@ -68,12 +111,43 @@ class Provincia{
 }
 
 class Empresa inherits Propiedad{
+    var grupoEmpresarial
 
     method sosEmpresa() {true}
 
     method rentaPara(jugadorQueCayo){
-        return 
-        jugadorQueCayo.tirarDados() * 30.000 * duenio.cantidadDeEmpresas()
+        return jugadorQueCayo.tirarDados() * 30.000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
+    }
+
+    method valorTotalDePropiedad(jugador){
+        self.rentaPara(jugador)
+    }
+
+    method grupoEmpresarial(){
+        return grupoEmpresarial
+    }
+
+    method duenio(){
+        return duenio
+    }
+
+    method sinDuenio(){
+        return self.duenio() == banco
     }
     
+    method otroDuenio(jugador){
+        return self.duenio()!= jugador && !self.sinDuenio()
+    }
+}
+
+class GrupoEmpresarial{
+    var empresasEnJuego=#{}
+
+    method empresasSinDuenio(){
+        return empresasEnJuego.all{empresa => empresa.sinDuenio()}
+    }
+
+    method existeOtroDuenio() {
+      return empresasEnJuego.any{empresa => empresa.otroDuenio(self)}
+    }
 }
