@@ -11,17 +11,26 @@ import src.Casillero.*
 describe "Estanciero Test" {
 
     const pepe = new Jugador (dinero=100)
+    const juan = new Jugador (dinero=100)
+
     const chacagiales = new Provincia ()
     const campo1 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
-    const campo2 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
-    const campo3 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
+    const campo2 = new Campo(rentaFija=20, costoEstancia=10, provincia=chacagiales)
+    const campo3 = new Campo(rentaFija=30, costoEstancia=10, provincia=chacagiales)
     const empresa1 = new Empresa()
     const empresa2 = new Empresa()
+
+    const tablero = new Tablero()
+    const premioElQuini = new Premio(montoDePremio = 5000)
+
+    const juego = new Juego(tablero = tablero)
+    
 
     test "True es true" {
         assert.that(true)
     }
 
+//////////1
     test "Obtener la coleccion de duenios de una provincia"{
         chacagiales.sumaCampos(#{campo1, campo2, campo3})
         pepe.adquirirPropiedad(campo1, 0)
@@ -44,6 +53,7 @@ describe "Estanciero Test" {
 
     }
 
+////////////2
     test "Hacer que las propiedades entiendan el mensaje sosEmpresa: campos devuelven false, empresa devuelven true"{
         pepe.adquirirPropiedad(campo1, 0)
         pepe.adquirirPropiedad(campo3, 0)
@@ -69,11 +79,148 @@ describe "Estanciero Test" {
         const propiedades = pepe.propiedades()
         assert.equals(pepe.cantidadDeEmpresas(), 2)
     }
-
+///////////3
     test "que un jugador entienda: tirar dados. esto produce la suma de dos número entre 1 y 6"{
         const numero = pepe.tirarDados()
         assert.that(numero.between(1, 12))
     }
 
+//////////4
+    test "Campos: que todas las propiedades entienda rentaPara(jugador)"{
+        const campo4 = new Campo(rentaFija=10, costoEstancia=10, cantidadDeEstancias=2, provincia=chacagiales)
+    
+        //4*10
+        assert.equals(campo4.rentaPara(pepe), 40)
+        assert.equals(campo1.rentaPara(pepe), 10)
+    }
 
+    test "Empresas: que todas las propiedades entienda rentaPara(jugador)"{
+        const empresa3 = new Empresa()
+        juan.adquirirPropiedad(empresa3, 0)
+        juan.adquirirPropiedad(empresa2, 0)
+
+        //Juan tiene 2 propiedades: 30.000 * 2(cant de empresas) * numero de dado(min 2)
+        //30.000 * 4 = 120.000 (igual o mayor a ese numero)
+        assert.that(juan.cantidadDeEmpresas() == 2)
+        assert.that(empresa3.duenio().cantidadDeEmpresas() == 2)
+        assert.that(empresa3.rentaPara(pepe) >= 120000)
+    }
+
+//////////5
+    //falta el de pagar a acreedor
+
+//////////6
+    test "que cualquier casillero entienda el mensaje paso(jugador), si pasa por salida sobra 5k"{
+        tablero.casilleros([campo1, campo2, campo3, empresa1, empresa2, salida])
+        campo1.paso(pepe)
+        assert.equals(pepe.dinero(), 100)
+
+        empresa1.paso(pepe)
+        assert.equals(pepe.dinero(), 100)
+
+        salida.paso(pepe)
+        assert.equals(pepe.dinero(), 5100)
+    }
+
+////////////7
+    test "jugador cae en salida y no pasa nada, jugador cae en Premio Ganadero y cobra 2500"{
+        assert.equals(pepe.dinero(), 100)
+        salida.cayo(pepe)
+        assert.equals(pepe.dinero(), 100)
+
+        premioGanadero.cayo(pepe)
+        assert.equals(pepe.dinero(), 2600)
+
+        premioElQuini.cayo(pepe)
+        assert.equals(pepe.dinero(), 7600)
+    }
+
+    test "un jugador cae en una propiedad: si es del banco la compra, sino paga renta"{
+        banco.adquirirPropiedad(campo1)
+        pepe.adquirirPropiedad(campo3, 0)
+        juan.adquirirPropiedad(campo2, 0)
+
+        campo3.cayo(pepe)
+        assert.equals(pepe.propiedades(), #{campo3})
+        assert.equals(pepe.dinero(), 100)
+
+        campo1.cayo(pepe)
+        assert.equals(pepe.propiedades(), #{campo3, campo1})
+        assert.that(banco.propiedades().isEmpty())
+        assert.equals(pepe.dinero(), 90)
+        assert.equals(campo1.duenio(),pepe)
+        assert.equals(campo3.duenio(),pepe)
+
+        campo2.cayo(pepe)
+        assert.equals(pepe.propiedades(), #{campo3, campo1})
+        assert.equals(juan.propiedades(), #{campo2})
+        assert.equals(pepe.dinero(), 70)
+        assert.equals(juan.dinero(), 120)
+        assert.equals(campo1.duenio(),pepe)
+        assert.equals(campo3.duenio(),pepe)
+        assert.equals(campo2.duenio(),juan)
+
+    }
+
+///////////8
+    test "hacer que un jugador se mueve por una coleccion de casilleros: pasa por todos, cae en el ultimo, su casillero actual es el ultimo"{
+        const casilleros=[campo1, campo2, empresa1, campo3, premioGanadero, empresa2, salida, premioElQuini]
+        banco.adquirirPropiedad(campo1)
+        pepe.adquirirPropiedad(campo3, 0)
+        juan.adquirirPropiedad(campo2, 0)
+
+        pepe.moverse(casilleros)
+        //pasa por salida: cobra 5k
+        //cae en premioElQuini: cobra 5k
+        assert.equals(pepe.dinero(), 10100)
+        assert.equals(pepe.casilleroActual(), premioElQuini)
+    }
+
+    test "hacer que un jugador se mueve por una coleccion de casilleros: cae en propiedad y paga renta"{
+        const casilleros=[campo1, empresa1, campo3, premioGanadero, empresa2, salida, campo2]
+        banco.adquirirPropiedad(campo1)
+        pepe.adquirirPropiedad(campo3, 0)
+        juan.adquirirPropiedad(campo2, 0)
+
+        pepe.moverse(casilleros)
+        //pasa por salida: cobra 5k
+        //cae en campo2: paga 20 
+        assert.equals(pepe.dinero(), 5080)
+        assert.equals(pepe.casilleroActual(), campo2)
+    }
+
+    test "hacer que un jugador se mueve por una coleccion de casilleros: cae en propiedad de banco y la compra"{
+        const casilleros=[empresa1, campo3, premioGanadero, empresa2, salida, campo2, campo1]
+        banco.adquirirPropiedad(campo1)
+        pepe.adquirirPropiedad(campo3, 0)
+        juan.adquirirPropiedad(campo2, 0)
+
+        pepe.moverse(casilleros)
+        //pasa por salida: cobra 5k
+        //cae en campo2: paga 20 
+        assert.equals(pepe.dinero(), 5090)
+        assert.equals(pepe.propiedades(), #{campo3, campo1})
+        assert.equals(pepe.casilleroActual(), campo1)
+    }
+
+////////9
+    test "que juegue un jugador: tira los dados y se mueve esa cantidad de casilleros"{
+        pepe.dinero(100000000)
+        tablero.casilleros([campo1, campo2, campo3, empresa1, empresa2, salida, campo1, campo2, campo3, empresa1, empresa2, salida, campo1])
+        pepe.casilleroActual(campo1)
+        assert.equals(pepe.casilleroActual(), campo1)
+        juego.queJuegue(pepe)
+        assert.that(pepe.casilleroActual() != campo1)
+    }
+
+    test "que juegue: tira los dados y se mueve esa cantidad de casilleros"{
+        tablero.casilleros([campo1, campo2, campo3, salida, empresa2, premioGanadero, empresa1])
+        pepe.casilleroActual(campo1)
+
+        const dados= 5 //el primero no entra
+        const casillerosAMoverse = tablero.casillerosDesdeHasta(campo1, dados)
+        assert.equals(casillerosAMoverse, [campo2, campo3, salida, empresa2, premioGanadero])
+        pepe.moverse(casillerosAMoverse)
+        assert.equals(pepe.casilleroActual(), premioGanadero)
+    }
 }

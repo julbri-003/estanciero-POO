@@ -21,8 +21,8 @@ class Juego {
   }
 
   method queJuegue(unJugador) {
-    unJugador.moverse(
-      tablero.casillerosDesdeHasta(unJugador.tuCasilleroActual(), unJugador.tirarDados()))
+   // unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), unJugador.tirarDados()))
+   unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), unJugador.tirarDados()))
 
   }
 }

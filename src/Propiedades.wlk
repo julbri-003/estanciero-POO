@@ -10,7 +10,7 @@ class Propiedad inherits Casillero{
             unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
          }
         else if (duenio != unJugador){
-            unJugador.pagarRenta(duenio, self.rentaPara(unJugador))
+            unJugador.pagarA(duenio, self.rentaPara(unJugador))
         }
     }
 
@@ -43,21 +43,15 @@ class Campo inherits Propiedad{
 
     method sosEmpresa() = false
 
-    method duenio(){
-        return duenio
-    }
+    method duenio()=duenio
 
     method cantidadDeEstancias()=cantidadDeEstancias
 
     method costoDeEstancia()= costoEstancia
 
-    method costoPorEstancias(){
-        return costoEstancia * cantidadDeEstancias
-    }
+    method costoPorEstancias()= costoEstancia * cantidadDeEstancias
 
-    method valorTotalDePropiedad(){
-        return rentaFija + self.costoPorEstancias()
-    }
+    method valorTotalDePropiedad()= rentaFija + self.costoPorEstancias()
 
     method construirEstancia(duenioDeEstancia){
         if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
@@ -126,24 +120,18 @@ class Empresa inherits Propiedad{
     method sosEmpresa() = true
 
     override method rentaPara(jugadorQueCayo){
-        return jugadorQueCayo.tirarDados() * 30.000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
+        return jugadorQueCayo.tirarDados() * 30000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
     }
 
     method valorTotalDePropiedad(jugador){
         self.rentaPara(jugador)
     }
 
-    method grupoEmpresarial(){
-        return grupoEmpresarial
-    }
+    method grupoEmpresarial()= grupoEmpresarial
+    
+    method duenio() =  duenio
 
-    method duenio(){
-        return duenio
-    }
-
-    method sinDuenio(){
-        return self.duenio() == banco
-    }
+    method sinDuenio()= self.duenio() == banco
     
     method otroDuenioAparteDe(jugador){
         return self.duenio()!= jugador && !self.sinDuenio()

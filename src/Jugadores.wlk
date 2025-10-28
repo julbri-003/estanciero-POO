@@ -5,7 +5,7 @@ import Estrategias.*
 class Jugador{
   var dinero 
   var propiedades = #{}
-  var casilleroActual = 0
+  var casilleroActual = 0 //tendria q ser el primero
   var doblesSeguidos = 0
   const dado1 = new Dado()
   const dado2 = new Dado()
@@ -15,7 +15,13 @@ class Jugador{
 
   method dinero()=dinero
 
+  method dinero(dineroNuevo){dinero += dineroNuevo}
+
   method propiedades() = propiedades
+
+  method casilleroActual() = casilleroActual
+
+  method casilleroActual(casilleroNuevo){casilleroActual = casilleroNuevo}
 
 // === TIRAR DADOS E IR A PRISIÓN ===
 
@@ -60,7 +66,7 @@ class Jugador{
 
   method irAPrision(){
     enPrision = true
-    casilleroActual = prision
+    self.casilleroActual(prision)
     turnosParaSalir = 3
     doblesSeguidos = 0
   }
@@ -155,7 +161,6 @@ class Jugador{
   method cantidadDeEmpresas(){
     return propiedades.count{propiedad => propiedad.sosEmpresa()}
   }
-
    
 }
 
