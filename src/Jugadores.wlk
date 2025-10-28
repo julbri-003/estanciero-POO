@@ -26,14 +26,6 @@ class Jugador{
 // === TIRAR DADOS E IR A PRISIÓN ===
 
   method tirarDados() {
-    if(enPrision) {
-      self.tirarEnPrision()
-    }else{
-      return self.tirarLibre()
-    }
-  }
-
-  method tirarLibre() {
     const valor1 = dado1.tirar()
     const valor2 = dado2.tirar()
 
@@ -42,15 +34,15 @@ class Jugador{
       if(doblesSeguidos == 2){
         self.irAPrision()
       }else{
-        return (valor1 + valor2) //no se mueve apenas tira, creo? 
+        return (valor1 + valor2) 
       }
     }else{
       doblesSeguidos = 0
-      return (valor1 + valor2) //creo q no debería hacer return 
+      return (valor1 + valor2) 
     }
   }
 
-  method tirarEnPrision(){
+  method tirarDadosEnPrision(){
     const valor1 = dado1.tirar()
     const valor2 = dado2.tirar()
 

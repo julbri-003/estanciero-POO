@@ -8,6 +8,9 @@ class Propiedad inherits Casillero{
     override method cayo(unJugador){
         if (duenio == banco){
             unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
+            if(hipotecada){
+                hipotecada=false
+            }
          }
         else if (duenio != unJugador){
             unJugador.pagarA(duenio, self.rentaPara(unJugador))
@@ -26,7 +29,6 @@ class Propiedad inherits Casillero{
 
     method rentaSegunHipoteca(){
        if(hipotecada){
-        hipotecada = false //valor y devuelve 
         return 1.5
        }
        else{
@@ -60,7 +62,7 @@ class Campo inherits Propiedad{
         }
     }
 
-    override method rentaPara(jugadorQueCayo){
+     method rentaPara2(jugadorQueCayo){
         if(hipotecada){
             return rentaFija*1.5
             hipotecada=false
@@ -74,7 +76,7 @@ class Campo inherits Propiedad{
         }
     }
 
-    method rentaPara2(jugadorQueCayo){
+    override method rentaPara(jugadorQueCayo){
         if(cantidadDeEstancias > 0){
             return (2**cantidadDeEstancias) * rentaFija
         }else{

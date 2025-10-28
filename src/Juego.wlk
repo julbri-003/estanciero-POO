@@ -21,8 +21,11 @@ class Juego {
   }
 
   method queJuegue(unJugador) {
-   // unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), unJugador.tirarDados()))
-   unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), unJugador.tirarDados()))
-
+    if(!unJugador.enPrision()){
+      unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), unJugador.tirarDados()))
+    }
+    else{
+      unJugador.tirarDadosEnPrision()
+    }
   }
 }
