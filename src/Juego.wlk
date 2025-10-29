@@ -28,4 +28,17 @@ class Juego {
       unJugador.tirarDadosEnPrision()
     }
   }
+
+  method queJuegue2(unJugador) {
+    if(!unJugador.enPrision()){
+      const nuevoCasillero = unJugador.tirarDados()
+      unJugador.controlarDobles4()
+      if(!unJugador.enPrision()){
+        unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), nuevoCasillero))
+      }
+    }
+    else{
+      unJugador.tirarDadosEnPrision()
+    }
+  }
 }

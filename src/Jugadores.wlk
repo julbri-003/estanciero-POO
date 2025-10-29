@@ -9,6 +9,9 @@ class Jugador{
   var doblesSeguidos = 0
   const dado1 = new Dado()
   const dado2 = new Dado()
+  const tirada = new Tirada()
+  var valor1 = 0
+  var valor2 = 0
   var enPrision = false
   var turnosParaSalir = 0
   var estrategiaDeCompra = new Standard()
@@ -25,9 +28,56 @@ class Jugador{
 
 // === TIRAR DADOS E IR A PRISIÓN ===
 
+method tirarDados4() {
+  
+    return tirada.tirar()
+  }
+
+  method controlarDobles4(){
+    tirada.controlarDobles()
+  }
+
+///////////////////////////
+  method tirarDados3() {
+    valor1 = dado1.tirar()
+    valor2  = dado2.tirar()
+  
+    return valor1 + valor2
+  }
+
+  method controlarDobles3(){
+    if(valor1 == valor2){
+      doblesSeguidos += 1
+      if(doblesSeguidos == 2){
+        self.irAPrision()
+      }
+    }else{
+      doblesSeguidos = 0
+    }
+  }
+////////////////////////
+  method tirarDados2() {
+    valor1 = dado1.tirar()
+    valor2 = dado2.tirar()
+
+    self.controlarDobles(dado1, dado2)
+    return dado1 + dado2
+  }
+
+  method controlarDobles(dadoA, dadoB){
+    if(dadoA == dadoB){
+      doblesSeguidos += 1
+      if(doblesSeguidos == 2){
+        self.irAPrision()
+      }
+    }else{
+      doblesSeguidos = 0
+    }
+  }
+  //////////////////////////
   method tirarDados() {
-    const valor1 = dado1.tirar()
-    const valor2 = dado2.tirar()
+    valor1 = dado1.tirar()
+    valor2 = dado2.tirar()
 
     if(valor1 == valor2){
       doblesSeguidos += 1
@@ -43,8 +93,8 @@ class Jugador{
   }
 
   method tirarDadosEnPrision(){
-    const valor1 = dado1.tirar()
-    const valor2 = dado2.tirar()
+    valor1 = dado1.tirar()
+    valor2 = dado2.tirar()
 
     if(valor1 == valor2){
       self.salirDePrision()
@@ -154,6 +204,31 @@ class Jugador{
     return propiedades.count{propiedad => propiedad.sosEmpresa()}
   }
    
+}
+
+class Tirada{
+  const dado1 = new Dado()
+  const dado2 = new Dado()
+  var primerValor = 0
+  var segundoValor = 0
+  var doblesSeguidos = 0
+
+  method tirar(){
+    primerValor = dado1.tirar()
+    segundoValor = dado1.tirar()
+    return  primerValor + segundoValor
+  }
+
+  method controlarDobles(unJugador){
+    if(primerValor == segundoValor){
+      doblesSeguidos += 1
+      if(doblesSeguidos == 2){
+        unJugador.irAPrision()
+      }
+    }else{
+      doblesSeguidos = 0
+    }
+  }
 }
 
 class Dado {
