@@ -7,7 +7,7 @@ class Propiedad inherits Casillero{
 
     override method cayo(unJugador){
         if (duenio == banco){
-            unJugador.comprarPropiedad(self, self.rentaPara(unJugador)) 
+            unJugador.comprarPropiedadSegunEstrategia(self, self.rentaPara(unJugador)) 
             if(hipotecada){
                 hipotecada=false
             }
@@ -55,24 +55,12 @@ class Campo inherits Propiedad{
 
     method valorTotalDePropiedad()= rentaFija + self.costoPorEstancias()
 
+    method provincia()= provincia 
+
     method construirEstancia(duenioDeEstancia){
         if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
             cantidadDeEstancias += 1
             duenioDeEstancia.pagarCostoDeEstancia(costoEstancia)
-        }
-    }
-
-     method rentaPara2(jugadorQueCayo){
-        if(hipotecada){
-            return rentaFija*1.5
-            hipotecada=false
-        }
-        else{
-            if(cantidadDeEstancias > 0){
-            return 2**(cantidadDeEstancias) * rentaFija
-        }else{
-            return rentaFija
-        }
         }
     }
 
@@ -112,6 +100,18 @@ class Provincia{
     method dueniosDeCampos(){
         return campos.map{campo => campo.duenio()}
     }
+
+    method soyDuenio(jugador){
+        return self.dueniosDeCampos().contains(jugador)
+    }
+
+    method hayOtroDuenio(){
+        return self.dueniosDeCampos().any{duenio => duenio != banco}
+    }
+
+    method camposLibres(){
+        return self.dueniosDeCampos().all{duenio => duenio == banco}
+    }
 }
 
 const gobierno = new GrupoEmpresarial()
@@ -136,7 +136,7 @@ class Empresa inherits Propiedad{
     method sinDuenio()= self.duenio() == banco
     
     method otroDuenioAparteDe(jugador){
-        return self.duenio()!= jugador && !self.sinDuenio()
+        return (self.duenio()!= jugador) && !self.sinDuenio()
     }
 }
 
@@ -147,7 +147,7 @@ class GrupoEmpresarial{
         return empresasEnJuego.all{empresa => empresa.sinDuenio()}
     }
 
-    method existeOtroDuenio() {
-      return empresasEnJuego.any{empresa => empresa.otroDuenioAparteDe(self)}
+    method existeOtroDuenioAparteDe(jugador) {
+      return empresasEnJuego.any{empresa => empresa.otroDuenioAparteDe(jugador)}
     }
 }

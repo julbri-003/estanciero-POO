@@ -1,30 +1,36 @@
+import Banco.*
+
 class Standard{
-    method comprarPropiedad(propiedad, precio, banco, jugador){
-        jugador.comprarPropiedad(propiedad, precio, banco)
+    method comprarPropiedad(propiedad, precio, jugador){
+        jugador.comprarPropiedad(propiedad, precio)
     }
 }
 
 class Garca{
-    method comprarPropiedad(propiedad, precio, banco, jugador){
-        if(propiedad.sosEmpresa() && propiedad.grupoEmpresarial().existeOtroDuenio(self)){
-            jugador.comprarPropiedad(propiedad, precio, banco)
+    method comprarPropiedad(propiedad, precio, jugador){
+        if(propiedad.sosEmpresa()) {
+            if(propiedad.grupoEmpresarial().existeOtroDuenioAparteDe(jugador)){
+                jugador.comprarPropiedad(propiedad, precio)
+            }else{}
         }
         else{
-            if(propiedad.provincia().hayOtroDuenio()){
-                jugador.comprarPropiedad(propiedad, precio, banco)
+            if(!propiedad.sosEmpresa()){
+                if(propiedad.provincia().hayOtroDuenio()){
+                jugador.comprarPropiedad(propiedad, precio)
             }
+        }
         }
     }
 }
 
 class Imperialista{
-    method comprarPropiedad(propiedad, precio, banco, jugador){
+    method comprarPropiedad(propiedad, precio, jugador){
         if(propiedad.sosEmpresa() && propiedad.grupoEmpresarial().empresasSinDuenio()){
-            jugador.comprarPropiedad(propiedad, precio, banco)
+            jugador.comprarPropiedad(propiedad, precio)
         }
         else{
-            if(jugador.tieneCampoEn(propiedad.provincia()) || propiedad.provincia().camposLibres() ){
-                jugador.comprarPropiedad(propiedad, precio, banco)
+            if((jugador.tieneCampoEn(propiedad.provincia())) or (propiedad.provincia().camposLibres()) ){
+                jugador.comprarPropiedad(propiedad, precio)
             }
         }
     }

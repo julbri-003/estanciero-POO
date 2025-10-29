@@ -32,7 +32,7 @@ class Juego {
   method queJuegue2(unJugador) {
     if(!unJugador.enPrision()){
       const nuevoCasillero = unJugador.tirarDados()
-      unJugador.controlarDobles4()
+      unJugador.controlarDobles()
       if(!unJugador.enPrision()){
         unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), nuevoCasillero))
       }

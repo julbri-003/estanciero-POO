@@ -6,6 +6,7 @@ import src.Tablero.*
 import src.Estrategias.*
 import src.excepcion.*
 import src.Casillero.*
+import src.Tirada.*
 
 
 describe "Estanciero Test" {
@@ -17,9 +18,14 @@ describe "Estanciero Test" {
     const campo1 = new Campo(rentaFija=10, costoEstancia=10, provincia=chacagiales)
     const campo2 = new Campo(rentaFija=20, costoEstancia=10, provincia=chacagiales)
     const campo3 = new Campo(rentaFija=30, costoEstancia=10, provincia=chacagiales)
+
     const empresa1 = new Empresa()
     const empresa2 = new Empresa()
+    const empresa3 = new Empresa()
+    const grupoEmpresas = new GrupoEmpresarial(empresasEnJuego = #{empresa1, empresa2, empresa3})
 
+    const utnianos = new Provincia()
+    
     const tablero = new Tablero()
     const premioElQuini = new Premio(montoDePremio = 5000)
 
@@ -53,61 +59,77 @@ describe "Estanciero Test" {
 
     }
 
-////////////2
-    test "Hacer que las propiedades entiendan el mensaje sosEmpresa: campos devuelven false, empresa devuelven true"{
-        pepe.adquirirPropiedad(campo1, 0)
-        pepe.adquirirPropiedad(campo3, 0)
-        pepe.adquirirPropiedad(campo2, 0)
-        pepe.adquirirPropiedad(empresa1, 0)
-        pepe.adquirirPropiedad(empresa2, 0)
-
+///////2
+   test "Hacer que las propiedades entiendan el mensaje sosEmpresa: campos devuelven false, empresa devuelve true"{
         assert.that(!campo1.sosEmpresa())
         assert.that(empresa1.sosEmpresa())
-        const propiedades = pepe.propiedades()
-        assert.equals(propiedades.map{propiedad => propiedad.sosEmpresa()}, [false, false, false, true, true])
-    }
 
-    test "Saber cantidad de empresas que tiene un jugador"{
         pepe.adquirirPropiedad(campo1, 0)
-        pepe.adquirirPropiedad(campo3, 0)
         pepe.adquirirPropiedad(campo2, 0)
-        assert.equals(pepe.cantidadDeEmpresas(), 0)
-
+        pepe.adquirirPropiedad(campo3, 0)
         pepe.adquirirPropiedad(empresa1, 0)
         pepe.adquirirPropiedad(empresa2, 0)
+        const propiedades= pepe.propiedades()
+        assert.equals(propiedades.map{propiedad => propiedad.sosEmpresa()}, [false, false ,false, true, true])
 
-        const propiedades = pepe.propiedades()
+    }
+
+    test "Saber la cantidad de empresas que tiene un jugador"{
+        pepe.adquirirPropiedad(campo1, 0)
+        pepe.adquirirPropiedad(campo2, 0)
+        pepe.adquirirPropiedad(campo3, 0)
+        pepe.adquirirPropiedad(empresa1, 0)
+        pepe.adquirirPropiedad(empresa2, 0)
+        const propiedades= pepe.propiedades()
+
         assert.equals(pepe.cantidadDeEmpresas(), 2)
     }
 ///////////3
-    test "que un jugador entienda: tirar dados. esto produce la suma de dos número entre 1 y 6"{
-        const numero = pepe.tirarDados()
-        assert.that(numero.between(1, 12))
-    }
+    test "Hacer que un jugador entienda mensaje tirarDados(), devuelve la suma debe estar entre 2 y 12"{
+        const sumaDeDados = pepe.tirarDados()
 
-//////////4
-    test "Campos: que todas las propiedades entienda rentaPara(jugador)"{
-        const campo4 = new Campo(rentaFija=10, costoEstancia=10, cantidadDeEstancias=2, provincia=chacagiales)
-    
-        //4*10
-        assert.equals(campo4.rentaPara(pepe), 40)
+        assert.that(sumaDeDados.between(2,12))
+    }
+///////////4
+    test "Los campos entienden rentaPara(jugador), y tienen en cuenta las estancias que hay allí"{
+        const campo4= new Campo(rentaFija=10, costoEstancia=10, cantidadDeEstancias=3, provincia=chacagiales)
+
+        //2**3 * 10 = 80
+        assert.equals(campo4.rentaPara(pepe), 80)
         assert.equals(campo1.rentaPara(pepe), 10)
     }
 
-    test "Empresas: que todas las propiedades entienda rentaPara(jugador)"{
-        const empresa3 = new Empresa()
+    test "Las empresas entienden rentaPara(jugador), tienen en cuenta la suma de los dados y la cantidad de empresas del duenio"{
+        const empresa4= new Empresa()
+        juan.adquirirPropiedad(empresa4, 0)
         juan.adquirirPropiedad(empresa3, 0)
-        juan.adquirirPropiedad(empresa2, 0)
 
-        //Juan tiene 2 propiedades: 30.000 * 2(cant de empresas) * numero de dado(min 2)
-        //30.000 * 4 = 120.000 (igual o mayor a ese numero)
-        assert.that(juan.cantidadDeEmpresas() == 2)
-        assert.that(empresa3.duenio().cantidadDeEmpresas() == 2)
-        assert.that(empresa3.rentaPara(pepe) >= 120000)
+        //la renta sería: 30.000 * numero de dados * cantidad de empresas de juan
+
+        //30.000 * 2 (min de dados) * 2
+        assert.equals(empresa4.duenio().cantidadDeEmpresas(), 2)
+        assert.that(empresa4.rentaPara(pepe) >= 120000)
     }
 
 //////////5
-    //falta el de pagar a acreedor
+    test "Hacer que un jugador pague una suma de dinero a un acreedor; su dinero disminuye y el del acreedor aumenta"{
+        pepe.pagarA(juan, 50)
+        assert.equals(pepe.dinero(), 50)
+        assert.equals(juan.dinero(), 150)
+    }
+
+    test "Hacer que un jugador no pueda pagar una suma de dinero a un acreedor; se lanza error"{        
+        pepe.pagarA(juan, 50)
+        assert.throwsExceptionWithMessage("No lo puede pagar", {pepe.pagarA(juan, 150) })
+    }
+
+    test "Hacer que un jugador pague una suma de dinero a un banco; su dinero disminuye"{
+        pepe.pagarA(banco, 50)
+        assert.equals(pepe.dinero(), 50)
+
+        banco.pagarA(pepe, 1000)
+        assert.equals(pepe.dinero(), 1050)
+    }
 
 //////////6
     test "que cualquier casillero entienda el mensaje paso(jugador), si pasa por salida sobra 5k"{
@@ -206,7 +228,7 @@ describe "Estanciero Test" {
 ////////9
     test "que juegue un jugador: tira los dados y se mueve esa cantidad de casilleros"{
         pepe.dinero(100000000)
-        tablero.casilleros([campo1, campo2, campo3, empresa1, empresa2, salida, campo1, campo2, campo3, empresa1, empresa2, salida, campo1])
+        tablero.casilleros([campo1, campo2, campo3, empresa1, empresa2, salida, campo2, campo2, campo3, empresa1, empresa2, salida, campo3])
         pepe.casilleroActual(campo1)
         assert.equals(pepe.casilleroActual(), campo1)
         juego.queJuegue(pepe)
@@ -223,4 +245,164 @@ describe "Estanciero Test" {
         pepe.moverse(casillerosAMoverse)
         assert.equals(pepe.casilleroActual(), premioGanadero)
     }
+
+
+//////////SEGUNDA PARTE
+// 1 - Prision
+    test "Si un jugador cae o pasa por la prision, no pasa nada, no va a prision"{
+        pepe.cayo(prision)
+        assert.that(!pepe.EnPrision())
+        assert.equals(pepe.casilleroActual(), prision)
+
+        pepe.paso(prision)
+        assert.that(!pepe.EnPrision())
+    }
+
+    test "Si un jugador saca dobles 2 veces seguidas va preso: casilleroActual es prision"{
+        var tirada = pepe.tirada()
+        tirada.primerValor(6)
+        tirada.segundoValor(6)
+        tirada.controlarDobles(pepe)
+        assert.equals(tirada.doblesSeguidos(), 1)
+
+        tirada.primerValor(6)
+        tirada.segundoValor(6)
+        tirada.controlarDobles(pepe)
+        assert.equals(tirada.doblesSeguidos(), 2)
+
+        assert.that(pepe.enPrision())
+    }
+
+    test "Si un jugador esta en prision y pasan 3 turnos o saca dobles, sale"{
+        pepe.tirarDadosEnPrision()
+        assert.that(pepe.turnosParaSalir()==2 || !pepe.enPrision()) //si saca dobles sale, sino resta 1 turno
+
+        pepe.tirarDadosEnPrision()
+        assert.that(pepe.turnosParaSalir()==1 || !pepe.enPrision())
+
+        pepe.tirarDadosEnPrision()
+        assert.that(pepe.turnosParaSalir()==0)
+
+        assert.that(!pepe.EnPrision())
+    }
+
+
+///2 - estrategias
+////STANDARD
+        test "Si cae un jugador STANDARD en una propiedad del banco, la compra"{
+            banco.adquirirPropiedad(empresa1)
+            assert.equals(pepe.propiedades(), #{})
+            empresa1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{empresa1})
+        }
+
+/////GARCA
+
+        //compra campo 5 y no deberia
+        test "Si cae un jugador GARCA en un CAMPO del banco, la compra si en esa provincia hay campos de otro."{
+            pepe.garcarizate()
+            banco.adquirirPropiedad(campo1)
+            juan.adquirirPropiedad(campo2, 0)
+            assert.equals(pepe.propiedades(), #{})
+
+            campo1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo1}) //campo1 vale 10
+            assert.equals(pepe.dinero(), 90)
+
+            const campo5 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos)
+            banco.adquirirPropiedad(campo5)
+            campo5.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo1}) //no la compra y deberia
+        }
+
+        ////////////////////////
+        test "Si cae un jugador GARCA en una EMPRESA del banco, la compra si un jugador es duenio de otra empresa."{
+            pepe.garcarizate()
+            pepe.dinero(100000000000)
+            banco.adquirirPropiedad(empresa1)
+            juan.adquirirPropiedad(empresa2, 0)
+            assert.equals(pepe.propiedades(), #{})
+
+            assert.that(grupoEmpresas.existeOtroDuenioAparteDe(pepe))
+            empresa1.cayo(pepe)
+        
+            assert.equals(pepe.propiedades(), #{empresa1}) //no la comrpo y deberia comprarla
+        }
+
+        test "Si cae un jugador GARCA en una EMPRESA del banco, no la compra si son todas del banco."{
+            pepe.garcarizate()
+            pepe.dinero(100000000000)
+            banco.adquirirPropiedad(empresa1)
+            banco.adquirirPropiedad(empresa2)
+            banco.adquirirPropiedad(empresa3)
+            assert.equals(pepe.propiedades(), #{})
+
+            empresa1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{}) //no deberia comprar la empresa1
+        }
+
+////IMPERIALISTA
+        test "Si cae un jugador IMPERIALISTA en un CAMPO del banco, la compra si tiene algun campo de la misma provincia."{
+            pepe.imperializate()
+            banco.adquirirPropiedad(campo1)
+            pepe.adquirirPropiedad(campo2, 0)
+            juan.adquirirPropiedad(campo3, 0) //no afecta que tenga o no un campo juan
+            assert.equals(pepe.propiedades(), #{campo2})
+
+            campo1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo2, campo1}) //campo1 vale 10
+            assert.equals(pepe.dinero(), 90)
+
+            const campo5 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos)
+            const campo6 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos) //no lo compra
+            juan.adquirirPropiedad(campo6, 0)
+            campo5.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo2, campo1}) //la compra y no deberia
+        }
+
+        test "Si cae un jugador IMPERIALISTA en un CAMPO del banco, la compra si todos los campos de la provincia son del banco."{
+            pepe.imperializate()
+            banco.adquirirPropiedad(campo1)
+            banco.adquirirPropiedad(campo2)
+            banco.adquirirPropiedad(campo3) //no afecta que tenga o no un campo juan
+            assert.equals(pepe.propiedades(), #{})
+
+            campo1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo1}) //campo1 vale 10
+            assert.equals(pepe.dinero(), 90)
+
+            const campo5 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos) //no lo compra
+            const campo6 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos)
+            juan.adquirirPropiedad(campo5, 0)
+            campo6.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{campo1}) //la compra y no deberia
+        }
+
+        test "Si cae un IMPERIALISTA en una EMPRESA del banco, la compra si todas las empresas son del banco"{
+            pepe.imperializate()
+            pepe.dinero(100000000000000)
+            banco.adquirirPropiedad(empresa1)
+            banco.adquirirPropiedad(empresa2)
+            banco.adquirirPropiedad(empresa3)
+            assert.equals(pepe.propiedades(), #{})
+
+            empresa1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{empresa1})
+        }
+
+        test "Si cae un IMPERIALISTA en una EMPRESA del banco, no la compra si otro jugador es duenio de alguna"{
+            pepe.imperializate()
+            pepe.dinero(100000000000000)
+            banco.adquirirPropiedad(empresa1)
+            banco.adquirirPropiedad(empresa2)
+            juan.adquirirPropiedad(empresa3, 0)
+            assert.equals(pepe.propiedades(), #{}) //LA INTENTA COMPRAR Y NP DBERIA
+
+            empresa1.cayo(pepe)
+            assert.equals(pepe.propiedades(), #{})
+        }
+
+
+//// 3
+
 }

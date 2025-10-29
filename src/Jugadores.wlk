@@ -6,15 +6,12 @@ class Jugador{
   var dinero 
   var propiedades = #{}
   var casilleroActual = 0 //tendria q ser el primero
-  var doblesSeguidos = 0
-  const dado1 = new Dado()
-  const dado2 = new Dado()
-  const tirada = new Tirada()
-  var valor1 = 0
-  var valor2 = 0
-  var enPrision = false
+  const property tirada = new Tirada()
+  var property enPrision = false
   var turnosParaSalir = 0
   var estrategiaDeCompra = new Standard()
+
+  method tirada()=tirada
 
   method dinero()=dinero
 
@@ -28,17 +25,16 @@ class Jugador{
 
 // === TIRAR DADOS E IR A PRISIÓN ===
 
-method tirarDados4() {
-  
+  method tirarDados() {
     return tirada.tirar()
   }
 
-  method controlarDobles4(){
+  method controlarDobles(){
     tirada.controlarDobles()
   }
 
 ///////////////////////////
-  method tirarDados3() {
+ /* method tirarDados3() {
     valor1 = dado1.tirar()
     valor2  = dado2.tirar()
   
@@ -90,13 +86,12 @@ method tirarDados4() {
       doblesSeguidos = 0
       return (valor1 + valor2) 
     }
-  }
+  }*/
 
   method tirarDadosEnPrision(){
-    valor1 = dado1.tirar()
-    valor2 = dado2.tirar()
+    tirada.tirar()
 
-    if(valor1 == valor2){
+    if(tirada.sonDobles()){
       self.salirDePrision()
     }else{
       turnosParaSalir -= 1
@@ -110,7 +105,6 @@ method tirarDados4() {
     enPrision = true
     self.casilleroActual(prision)
     turnosParaSalir = 3
-    doblesSeguidos = 0
   }
 
   method salirDePrision(){
@@ -168,7 +162,7 @@ method tirarDados4() {
   }
 // ===== COMPRAR PROPIEDAD ======
 //saque banco de las funciones pq es WKO
-  method comprarPropiedadSegúnEstrategia(propiedad, precio){
+  method comprarPropiedadSegunEstrategia(propiedad, precio){
     estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
   }
 
@@ -194,6 +188,10 @@ method tirarDados4() {
   method standarizate(){
     estrategiaDeCompra = new Standard()
   }
+
+  method tieneCampoEn(provincia){
+    return provincia.soyDuenio(self)
+  }
 ////////////////////////////////
 
   method pagarCostoDeEstancia(costoEstancia){
@@ -213,6 +211,12 @@ class Tirada{
   var segundoValor = 0
   var doblesSeguidos = 0
 
+  method primerValor(numero) { primerValor = numero}
+
+  method segundoValor(numero) { segundoValor = numero}
+  
+  method doblesSeguidos() = doblesSeguidos
+
   method tirar(){
     primerValor = dado1.tirar()
     segundoValor = dado1.tirar()
@@ -220,7 +224,7 @@ class Tirada{
   }
 
   method controlarDobles(unJugador){
-    if(primerValor == segundoValor){
+    if(self.sonDobles()){
       doblesSeguidos += 1
       if(doblesSeguidos == 2){
         unJugador.irAPrision()
@@ -228,6 +232,10 @@ class Tirada{
     }else{
       doblesSeguidos = 0
     }
+  }
+
+  method sonDobles(){
+    return primerValor ==  segundoValor
   }
 }
 
