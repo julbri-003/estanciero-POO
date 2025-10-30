@@ -12,7 +12,7 @@ class Jugador{
     const property tirada = new Tirada()
     var property estaEnPrision = false
     var estadoDeJugador = libre
-    var estrategiaDeCompra = new Standard()
+    var estrategiaDeCompra = standard
 
     method tirada()=tirada
 
@@ -159,15 +159,15 @@ class Jugador{
     }
 
     method garcarizate(){
-      estrategiaDeCompra = new Garca()
+      estrategiaDeCompra = garca
     }
 
     method imperializate(){
-      estrategiaDeCompra = new Imperialista()
+      estrategiaDeCompra = imperialista
     }
 
     method standarizate(){
-      estrategiaDeCompra = new Standard()
+      estrategiaDeCompra = standard
     }
 
     method tieneCampoEn(provincia){

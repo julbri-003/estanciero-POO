@@ -102,17 +102,13 @@ class Empresa inherits Propiedad{
     method grupoEmpresarial()= grupoEmpresarial
     
     method duenio() =  duenio
-
-    method sinDuenio(){
-        return self.duenio() == banco
-    }
     
     method otroDuenioAparteDe(jugador){
-        return self.noEsDuenio(jugador) and !self.sinDuenio()
+        return !self.esDuenio(jugador) and !self.esDuenio(banco)
     }
 
-    method noEsDuenio(jugador){
-        return self.duenio() != jugador
+    method esDuenio(jugador){
+        return self.duenio() == jugador
     }
 
     method validarRequerimientosDeImperialista(jugador){ //tmb se puede abstraer quizas con un super?

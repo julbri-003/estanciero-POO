@@ -25,6 +25,8 @@ class AgrupamientoDePropiedades{
 
 
 }
+
+
 class Provincia inherits AgrupamientoDePropiedades {
 
     method campos() = propiedades
