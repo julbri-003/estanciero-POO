@@ -3,7 +3,7 @@ import Casillero.*
 import Estrategias.*
 import Tirada.*
 import Excepcion.*
-import EstadoDeLibertad.*
+import estadoDeLibertad.*
 
 class Jugador{
     var dinero 
