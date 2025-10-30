@@ -10,7 +10,7 @@ class Jugador {
     var propiedades = []
     var casilleroActual = 0 //tendria q ser el primero
     const property tirada = new Tirada()
-    var estadoDeJugador = libre
+    var estadoDeLibertad = libre
     var estrategiaDeCompra = standard
 
     method tirada()=tirada
@@ -31,7 +31,7 @@ class Jugador {
     }
 
     method estaEnPrision(){
-      return not(estadoDeJugador == libre)
+      return not(estadoDeLibertad == libre)
     }
 
     // === TIRAR DADOS E IR A PRISIÓN ===
@@ -39,25 +39,25 @@ class Jugador {
     method jugaCon(tablero) {
       const nuevoCasillero = self.tirarDados() //devuelve numero
       self.actualizarDoblesSeguidos() //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
-      estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
+      estadoDeLibertad.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
     }
 
     method tirarDados() = tirada.tirar()
     
 
     method actualizarDoblesSeguidos() {
-      estadoDeJugador.actualizarDoblesSeguidos(tirada, self)
+      estadoDeLibertad.actualizarDoblesSeguidos(tirada, self)
     }
 
-    method turnosParaSalir() = estadoDeJugador.turnosParaSalir()
+    method turnosParaSalir() = estadoDeLibertad.turnosParaSalir()
 
     method irAPrision() {
-      estadoDeJugador = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
+      estadoDeLibertad = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
       self.casilleroActual(prision)
     }
 
     method salirDePrision() {
-      estadoDeJugador = libre //se queda en el casillero pero ya no es prisionero
+      estadoDeLibertad = libre //se queda en el casillero pero ya no es prisionero
     }
 
     // === MOVERSE EN TABLERO ===
