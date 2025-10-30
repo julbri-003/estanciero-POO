@@ -10,6 +10,7 @@ class Jugador{
     const property tirada = new Tirada()
     var property estaEnPrision = false
     var property turnosParaSalir = 0
+    var estadoDeJugador = new Libre()
     var estrategiaDeCompra = new Standard()
 
     method tirada()=tirada
@@ -29,11 +30,31 @@ class Jugador{
     }
 
     // === TIRAR DADOS E IR A PRISIÓN ===
+    /*
+    method jugaCon2(tablero){
+       if(!estaEnPrision){
+        const nuevoCasillero = self.tirarDados()
+        self.actualizarDoblesSeguidos()
+        if(!estaEnPrision){
+          self.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero))
+        }
+      }
+      else{
+        self.tirarDadosEnPrision()
+      }
+    }
+    */
+
+    method jugaCon(tablero){
+      const nuevoCasillero = self.tirarDados() //devuelve numero
+      estadoDeJugador.actualizarDoblesSeguidos(tirada, self) //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
+      estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero)) //si esta libre se mueve, si esta preso no hace nada
+    }
 
     method tirarDados() {
       return tirada.tirar()
     }
-
+/*
     method actualizarDoblesSeguidos(){
       tirada.actualizarDoblesSeguidos(self)
     }
@@ -50,16 +71,16 @@ class Jugador{
         }
       }
     }
-
+*/
     method irAPrision(){
-      estaEnPrision = true
+      estaEnPrision = true //estadoDeJugador = prisionero
       self.casilleroActual(prision)
-      turnosParaSalir = 3
+      turnosParaSalir = 3 //estadoDeJugador.turnosParaSalir(3)
     }
 
     method salirDePrision(){
-      estaEnPrision = false
-      turnosParaSalir = 0
+      estaEnPrision = false //estadoDeJugador = libre
+      turnosParaSalir = 0 //se puede borrar
     }
 
     // === MOVERSE EN TABLERO ===
@@ -152,4 +173,38 @@ class Jugador{
       return propiedades.count{propiedad => propiedad.sosEmpresa()}
     }
    
+}
+
+class Libre{
+
+    method actualizarDoblesSeguidos(tirada, jugador){
+      tirada.actualizarDoblesSeguidos(jugador)
+    }
+
+    method moverse(casilleros, jugador) {
+      return jugador.moverse(casilleros)
+    }
+}
+
+class Prisionero{
+    var turnosParaSalir
+
+    method turnosParaSalir(numero){
+      turnosParaSalir = numero
+    }
+
+    method actualizarDoblesSeguidos(tirada, jugador){
+
+      if(tirada.sonDobles()){
+        jugador.salirDePrision()
+        turnosParaSalir = 0
+      }else{
+        turnosParaSalir -= 1
+        if(turnosParaSalir == 0){
+            jugador.salirDePrision()
+        }
+      }
+    }
+
+    method moverse(casilleros, jugador){}
 }

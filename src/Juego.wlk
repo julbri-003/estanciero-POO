@@ -22,6 +22,12 @@ class Juego {
 
     
     method queJuegue(unJugador) {
+      unJugador.jugaCon(tablero)
+    }
+
+    /*
+  method queJuegue(unJugador) {
+      unJugador.jugaCon(tablero)
       if(!unJugador.estaEnPrision()){
         const nuevoCasillero = unJugador.tirarDados()
         unJugador.actualizarDoblesSeguidos()
@@ -33,4 +39,5 @@ class Juego {
         unJugador.tirarDadosEnPrision()
       }
     }
+    */
 }
