@@ -17,6 +17,7 @@ class Premio inherits Casillero{
     const montoDePremio 
 
     override method cayo(unJugador){
+        super(unJugador) //para cambiar el casillero
         unJugador.cobrar(montoDePremio)
     }
 }

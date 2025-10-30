@@ -1,11 +1,13 @@
 import Casillero.*
 import Banco.*
+import Agrupamientos.*
 
 class Propiedad inherits Casillero{
     var duenio = banco
     var hipotecada = false
 
     override method cayo(unJugador){
+        super(unJugador)
         if (duenio == banco){
             unJugador.comprarPropiedadSegunEstrategia(self, self.rentaPara(unJugador)) 
             if(hipotecada){
@@ -53,7 +55,7 @@ class Campo inherits Propiedad{
 
     method costoPorEstancias()= costoEstancia * cantidadDeEstancias
 
-    method valorTotalDePropiedad()= rentaFija + self.costoPorEstancias()
+    method valorTotalDePropiedad(jugador)= rentaFija + self.costoPorEstancias()
 
     method provincia()= provincia 
 
@@ -73,57 +75,14 @@ class Campo inherits Propiedad{
     }
 
     method validarRequerimientosDeImperialista(jugador){
-        return (provincia.esDuenio(jugador) or provincia.camposSinDuenio())
+        return (provincia.esDuenio(jugador) or provincia.propiedadesSinDuenio())
     }
 
-    method validarRequerimientosDeGarca(jugador){
+    method validarRequerimientosDeGarca(jugador){ //se puede abstraer a Propiedad si tmb abstraemos la agrupacion
         return provincia.existeOtroDuenioAparteDe(jugador)
     }
     
 }
-
-class Provincia{
-    var campos = #{}
-
-    method sumaCampos(camposNuevos){
-        campos = campos + camposNuevos
-    }
-
-    method validarConstruccionEn(duenio, campo) =
-    self.monopolioDe(duenio) && self.construccionPareja(campo)
-    
-    
-    method monopolioDe(duenio){
-        return
-        self.dueniosDeCampos()
-        .all{duenioDeCampo => duenioDeCampo==duenio}
-    }
-
-    method construccionPareja(campo){
-        return
-        campos.all{campoDeProvincia =>
-        campo.cantidadDeEstancias() <= campoDeProvincia.cantidadDeEstancias()}
-    }
-
-    method dueniosDeCampos(){
-        return campos.map{campo => campo.duenio()}
-    }
-
-    method esDuenio(jugador){
-        return self.dueniosDeCampos().contains(jugador)
-    }
-
-    method existeOtroDuenioAparteDe(jugador){
-        return self.dueniosDeCampos().any{duenio => duenio != banco and duenio != jugador}
-    }
-
-    method camposSinDuenio(){
-        return self.dueniosDeCampos().all{duenio => duenio == banco}
-    }
-
-}
-
-const gobierno = new GrupoEmpresarial()
 
 class Empresa inherits Propiedad{
     var grupoEmpresarial = gobierno
@@ -154,29 +113,11 @@ class Empresa inherits Propiedad{
         return self.duenio() != jugador
     }
 
-    method validarRequerimientosDeImperialista(jugador){
-        return grupoEmpresarial.empresasSinDuenio()
+    method validarRequerimientosDeImperialista(jugador){ //tmb se puede abstraer quizas con un super?
+        return grupoEmpresarial.propiedadesSinDuenio()
     }
 
     method validarRequerimientosDeGarca(jugador){
         return grupoEmpresarial.existeOtroDuenioAparteDe(jugador)
-    }
-}
-
-class GrupoEmpresarial{
-    var empresasEnJuego=[]
-
-    method empresasSinDuenio(){
-        return empresasEnJuego.all{empresa => empresa.sinDuenio()}
-    }
-
-    method empresasEnJuego()= empresasEnJuego
-
-    method existeOtroDuenioAparteDe(jugador) {
-      return empresasEnJuego.any{empresa => empresa.otroDuenioAparteDe(jugador)}
-    }
-
-    method sumaEmpresas(empresas){
-        empresasEnJuego = (empresas) 
     }
 }
