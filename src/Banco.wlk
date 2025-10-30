@@ -1,5 +1,5 @@
 object banco{
-    var propiedades=#{}
+    var propiedades=[]
 
     method propiedades()=propiedades
 
@@ -9,7 +9,9 @@ object banco{
       alguien.cobrar(monto)
     }
 
-    method cobrar(monto){}
+    method cobrar(monto){
+      //No hace nada
+    }
 
     method venderPropiedad(propiedad){
       propiedades.remove(propiedad)

@@ -2,6 +2,8 @@ import Banco.*
 import Casillero.*
 import Estrategias.*
 import Tirada.*
+import excepcion.*
+import estadoDeLibertad.*
 
 class Jugador{
     var dinero 
@@ -9,15 +11,14 @@ class Jugador{
     var casilleroActual = 0 //tendria q ser el primero
     const property tirada = new Tirada()
     var property estaEnPrision = false
-    var property turnosParaSalir = 0
-    var estadoDeJugador = new Libre()
+    var estadoDeJugador = libre
     var estrategiaDeCompra = new Standard()
 
     method tirada()=tirada
 
     method dinero()=dinero
 
-    method dinero(dineroNuevo){dinero += dineroNuevo}
+    method dinero(dineroNuevo) {dinero += dineroNuevo}
 
     method propiedades() = propiedades
 
@@ -47,12 +48,20 @@ class Jugador{
 
     method jugaCon(tablero){
       const nuevoCasillero = self.tirarDados() //devuelve numero
-      estadoDeJugador.actualizarDoblesSeguidos(tirada, self) //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
-      estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero)) //si esta libre se mueve, si esta preso no hace nada
+      self.actualizarDoblesSeguidos() //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
+      estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
     }
 
     method tirarDados() {
       return tirada.tirar()
+    }
+
+    method actualizarDoblesSeguidos(){
+      estadoDeJugador.actualizarDoblesSeguidos(tirada, self)
+    }
+
+    method turnosParaSalir(){
+      return estadoDeJugador.turnosParaSalir()
     }
 /*
     method actualizarDoblesSeguidos(){
@@ -73,14 +82,14 @@ class Jugador{
     }
 */
     method irAPrision(){
-      estaEnPrision = true //estadoDeJugador = prisionero
+      estaEnPrision = true
+      estadoDeJugador = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
       self.casilleroActual(prision)
-      turnosParaSalir = 3 //estadoDeJugador.turnosParaSalir(3)
     }
 
     method salirDePrision(){
-      estaEnPrision = false //estadoDeJugador = libre
-      turnosParaSalir = 0 //se puede borrar
+      estaEnPrision = false
+      estadoDeJugador = libre
     }
 
     // === MOVERSE EN TABLERO ===
@@ -105,7 +114,8 @@ class Jugador{
     method pagarA(alguien, monto){
       if(!self.puedePagar(monto)){
         if(propiedades.isEmpty()){
-          throw new Exception (message="No lo puede pagar") //throw new NoPuedePagarException() 
+          self.pagarA(alguien, self.dinero()) //le da todo lo que tiene al acreedor
+          throw new NoPuedePagarException() //throw new Exception (message="No lo puede pagar") 
         }
         else{
           self.hipotecar()
@@ -137,7 +147,7 @@ class Jugador{
       estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
     }
 
-    method comprarPropiedad(propiedad, precio){
+    method comprarPropiedad(propiedad, precio) {
       banco.venderPropiedad(propiedad)
       self.adquirirPropiedad(propiedad, precio)
     }
@@ -165,46 +175,12 @@ class Jugador{
     }
     ////////////////////////////////
 
-    method pagarCostoDeEstancia(costoEstancia){
+    method pagarCostoDeEstancia(costoEstancia) {
       self.pagarA(banco, costoEstancia)
     }
 
-    method cantidadDeEmpresas(){
+    method cantidadDeEmpresas() {
       return propiedades.count{propiedad => propiedad.sosEmpresa()}
     }
    
-}
-
-class Libre{
-
-    method actualizarDoblesSeguidos(tirada, jugador){
-      tirada.actualizarDoblesSeguidos(jugador)
-    }
-
-    method moverse(casilleros, jugador) {
-      return jugador.moverse(casilleros)
-    }
-}
-
-class Prisionero{
-    var turnosParaSalir
-
-    method turnosParaSalir(numero){
-      turnosParaSalir = numero
-    }
-
-    method actualizarDoblesSeguidos(tirada, jugador){
-
-      if(tirada.sonDobles()){
-        jugador.salirDePrision()
-        turnosParaSalir = 0
-      }else{
-        turnosParaSalir -= 1
-        if(turnosParaSalir == 0){
-            jugador.salirDePrision()
-        }
-      }
-    }
-
-    method moverse(casilleros, jugador){}
 }

@@ -1,26 +1,5 @@
 import Propiedades.*
 import Banco.*
-class Provincia inherits AgrupamientoDePropiedades{
-
-    method campos() = propiedades
-
-    method validarConstruccionEn(duenio, campo) =
-    self.monopolioDe(duenio) && self.construccionPareja(campo)
-    
-    
-    method monopolioDe(duenio){
-        return
-        self.dueniosDePropiedades()
-        .all{duenioDeCampo => duenioDeCampo==duenio}
-    }
-
-    method construccionPareja(campo){
-        return
-        self.campos().all{campoDeProvincia =>
-        campo.cantidadDeEstancias() <= campoDeProvincia.cantidadDeEstancias()}
-    }
-
-}
 
 class AgrupamientoDePropiedades{
     var propiedades = #{}
@@ -44,6 +23,27 @@ class AgrupamientoDePropiedades{
         return self.dueniosDePropiedades().all{duenio => duenio == banco}
     }
 
+
+}
+class Provincia inherits AgrupamientoDePropiedades {
+
+    method campos() = propiedades
+
+    method validarConstruccionEn(duenio, campo) =
+    self.monopolioDe(duenio) && self.construccionPareja(campo)
+    
+    
+    method monopolioDe(duenio) {
+        return
+        self.dueniosDePropiedades()
+        .all{duenioDeCampo => duenioDeCampo==duenio}
+    }
+
+    method construccionPareja(campo) {
+        return
+        self.campos().all{campoDeProvincia =>
+        campo.cantidadDeEstancias() <= campoDeProvincia.cantidadDeEstancias()}
+    }
 
 }
 

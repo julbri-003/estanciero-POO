@@ -1,5 +1,7 @@
 class Casillero{
-    method paso(unJugador){} 
+    method paso(unJugador){
+        //No hace nada
+    } 
 
     method cayo(unJugador){
         unJugador.tuNuevoCasilleroEs(self)

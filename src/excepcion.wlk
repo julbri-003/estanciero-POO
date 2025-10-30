@@ -1,1 +1,1 @@
-class NoPuedePagarException inherits Exception (message = "no puede pagar"){}
+class NoPuedePagarException inherits Exception (message = "No lo puede pagar"){}

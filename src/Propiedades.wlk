@@ -6,7 +6,9 @@ class Propiedad inherits Casillero{
     var duenio = banco
     var hipotecada = false
 
-    override method cayo(unJugador){
+    method hipotecada()= hipotecada
+
+    override method cayo(unJugador) {
         super(unJugador)
         if (duenio == banco){
             unJugador.comprarPropiedadSegunEstrategia(self, self.rentaPara(unJugador)) 
@@ -14,7 +16,7 @@ class Propiedad inherits Casillero{
                 hipotecada=false
             }
          }
-        else if (duenio != unJugador){
+        else if (duenio != unJugador) {
             unJugador.pagarA(duenio, self.rentaPara(unJugador))
         }
     }
@@ -25,12 +27,12 @@ class Propiedad inherits Casillero{
       duenio = jugador
     }
 
-    method fuisteHipotecada(){
+    method fuisteHipotecada() {
         hipotecada = true
     }
 
-    method rentaSegunHipoteca(){
-       if(hipotecada){
+    method rentaSegunHipoteca() {
+       if(hipotecada) {
         return 1.5
        }
        else{

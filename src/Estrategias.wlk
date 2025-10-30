@@ -11,7 +11,7 @@ class Garca{
     method comprarPropiedad(propiedad, precio, jugador){
         if(propiedad.validarRequerimientosDeGarca(jugador)) {
             jugador.comprarPropiedad(propiedad, precio)
-        }else{}
+        }
     }
 }
 
@@ -20,6 +20,5 @@ class Imperialista{
         if(propiedad.validarRequerimientosDeImperialista(jugador)){
             jugador.comprarPropiedad(propiedad, precio)
         }
-        else{} 
     }
 }

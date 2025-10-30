@@ -35,5 +35,5 @@ class Tirada{
 }
 
 class Dado {
-   method tirar() = 0.randomUpTo(7)  
+   method tirar() = 1.randomUpTo(7)  
 }
