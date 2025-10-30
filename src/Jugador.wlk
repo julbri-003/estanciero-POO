@@ -5,12 +5,11 @@ import Tirada.*
 import Excepcion.*
 import estadoDeLibertad.*
 
-class Jugador{
+class Jugador {
     var dinero 
     var propiedades = []
     var casilleroActual = 0 //tendria q ser el primero
     const property tirada = new Tirada()
-    var property estaEnPrision = false
     var estadoDeJugador = libre
     var estrategiaDeCompra = standard
 
@@ -27,13 +26,17 @@ class Jugador{
     method casilleroActual(casilleroNuevo) {
       casilleroActual = casilleroNuevo}
 
-    method tuNuevoCasilleroEs(casillero){
+    method tuNuevoCasilleroEs(casillero) {
       self.casilleroActual(casillero)
+    }
+
+    method estaEnPrision(){
+      return not(estadoDeJugador == libre)
     }
 
     // === TIRAR DADOS E IR A PRISIÓN ===
 
-    method jugaCon(tablero){
+    method jugaCon(tablero) {
       const nuevoCasillero = self.tirarDados() //devuelve numero
       self.actualizarDoblesSeguidos() //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
       estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
@@ -42,31 +45,29 @@ class Jugador{
     method tirarDados() = tirada.tirar()
     
 
-    method actualizarDoblesSeguidos(){
+    method actualizarDoblesSeguidos() {
       estadoDeJugador.actualizarDoblesSeguidos(tirada, self)
     }
 
     method turnosParaSalir() = estadoDeJugador.turnosParaSalir()
 
-    method irAPrision(){
-      estaEnPrision = true
+    method irAPrision() {
       estadoDeJugador = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
       self.casilleroActual(prision)
     }
 
-    method salirDePrision(){
-      estaEnPrision = false
-      estadoDeJugador = libre
+    method salirDePrision() {
+      estadoDeJugador = libre //se queda en el casillero pero ya no es prisionero
     }
 
     // === MOVERSE EN TABLERO ===
 
-    method moverse(casilleros){
+    method moverse(casilleros) {
       self.pasarPorTodos(casilleros)
       self.caerEnElUltimo(casilleros)
     }
 
-    method pasarPorTodos(casilleros){
+    method pasarPorTodos(casilleros) {
       casilleros.forEach({casillero => casillero.paso(self)})
     }
 
@@ -109,7 +110,7 @@ class Jugador{
 
     // ===== COMPRAR PROPIEDAD ======
     //saque banco de los métodos pq es WKO
-    method comprarPropiedadSegunEstrategia(propiedad, precio){
+    method comprarPropiedadSegunEstrategia(propiedad, precio) {
       estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
     }
 
@@ -118,25 +119,25 @@ class Jugador{
       self.adquirirPropiedad(propiedad, precio)
     }
 
-    method adquirirPropiedad(propiedad, precio){
+    method adquirirPropiedad(propiedad, precio) {
       self.pagarA(banco, precio)
       propiedades.add(propiedad)
       propiedad.cambiarDuenio(self)
     }
 
-    method garcarizate(){
+    method garcarizate() {
       estrategiaDeCompra = garca
     }
 
-    method imperializate(){
+    method imperializate() {
       estrategiaDeCompra = imperialista
     }
 
-    method standarizate(){
+    method standarizate() {
       estrategiaDeCompra = standard
     }
 
-    method tieneCampoEn(provincia){
+    method tieneCampoEn(provincia) {
       return provincia.esDuenioDeAlgunaPropiedad(self)
     }
     ////////////////////////////////

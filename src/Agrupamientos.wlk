@@ -1,25 +1,25 @@
 import Propiedades.*
 import Banco.*
 
-class AgrupamientoDePropiedades{
+class AgrupamientoDePropiedades {
     var propiedades = #{}
 
-    method sumaPropiedades(propiedadesNuevas){
+    method sumaPropiedades(propiedadesNuevas) {
         propiedades = propiedades + propiedadesNuevas}
 
-    method dueniosDePropiedades(){
+    method dueniosDePropiedades() {
         return propiedades.map{propiedad => propiedad.duenio()}
     }
 
-    method esDuenioDeAlgunaPropiedad(jugador){
+    method esDuenioDeAlgunaPropiedad(jugador) {
         return self.dueniosDePropiedades().contains(jugador)
     }
 
-    method existeOtroDuenioAparteDe(jugador){
+    method existeOtroDuenioAparteDe(jugador) {
         return self.dueniosDePropiedades().any{duenio => duenio != banco and duenio != jugador}
     }
 
-    method propiedadesSinDuenio(){
+    method propiedadesSinDuenio() {
         return self.dueniosDePropiedades().all{duenio => duenio == banco}
     }
 
@@ -50,7 +50,7 @@ class Provincia inherits AgrupamientoDePropiedades {
 }
 
 const gobierno = new GrupoEmpresarial()
-class GrupoEmpresarial inherits AgrupamientoDePropiedades{
+class GrupoEmpresarial inherits AgrupamientoDePropiedades {
 
     method empresasEnJuego()= propiedades
 

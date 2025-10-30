@@ -1,5 +1,5 @@
 
-object libre{
+object libre {
 
     method turnosParaSalir() {
       return 0
@@ -14,7 +14,7 @@ object libre{
     }
 }
 
-class Prisionero{
+class Prisionero {
     var turnosParaSalir
 
     method turnosParaSalir(numero) {
@@ -27,7 +27,7 @@ class Prisionero{
 
     method actualizarDoblesSeguidos(tirada, jugador) {
 
-      if(tirada.sonDobles()){
+      if(tirada.sonDobles()) {
         jugador.salirDePrision()
         turnosParaSalir = 0
       }else{

@@ -1,4 +1,4 @@
-object banco{
+object banco {
     var propiedades=[]
 
     method propiedades()=propiedades

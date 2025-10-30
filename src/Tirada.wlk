@@ -1,4 +1,4 @@
-class Tirada{
+class Tirada {
 
     const dado1 = new Dado()
     const dado2 = new Dado()

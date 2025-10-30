@@ -2,7 +2,7 @@ import Casillero.*
 import Banco.*
 import Agrupamientos.*
 
-class Propiedad inherits Casillero{
+class Propiedad inherits Casillero {
     var duenio = banco
     var hipotecada = false
 
@@ -41,7 +41,7 @@ class Propiedad inherits Casillero{
     }
 }
 
-class Campo inherits Propiedad{
+class Campo inherits Propiedad {
     const rentaFija 
     var costoEstancia 
     var cantidadDeEstancias = 0
@@ -86,7 +86,7 @@ class Campo inherits Propiedad{
     
 }
 
-class Empresa inherits Propiedad{
+class Empresa inherits Propiedad {
     var grupoEmpresarial = gobierno
 
     method sosEmpresa() = true
@@ -103,19 +103,19 @@ class Empresa inherits Propiedad{
         self.rentaPara(jugador)
     }
     
-    method otroDuenioAparteDe(jugador){
+    method otroDuenioAparteDe(jugador) {
         return !self.esDuenio(jugador) and !self.esDuenio(banco)
     }
 
-    method esDuenio(jugador){
+    method esDuenio(jugador) {
         return self.duenio() == jugador
     }
 
-    method validarRequerimientosDeImperialista(jugador){ //tmb se puede abstraer quizas con un super?
+    method validarRequerimientosDeImperialista(jugador) { //tmb se puede abstraer quizas con un super?
         return grupoEmpresarial.propiedadesSinDuenio()
     }
 
-    method validarRequerimientosDeGarca(jugador){
+    method validarRequerimientosDeGarca(jugador) {
         return grupoEmpresarial.existeOtroDuenioAparteDe(jugador)
     }
 }
