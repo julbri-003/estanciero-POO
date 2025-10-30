@@ -10,7 +10,7 @@ class Propiedad inherits Casillero{
 
     override method cayo(unJugador) {
         super(unJugador)
-        if (duenio == banco){
+        if (duenio == banco) {
             unJugador.comprarPropiedadSegunEstrategia(self, self.rentaPara(unJugador)) 
             if(hipotecada){
                 hipotecada=false
@@ -21,7 +21,7 @@ class Propiedad inherits Casillero{
         }
     }
 
-    method rentaPara(unJugador)
+    method rentaPara(unJugador) //abstracto
 
     method cambiarDuenio(jugador) {
       duenio = jugador
@@ -51,6 +51,8 @@ class Campo inherits Propiedad{
 
     method duenio()=duenio
 
+    method provincia()= provincia 
+
     method cantidadDeEstancias()=cantidadDeEstancias
 
     method costoDeEstancia()= costoEstancia
@@ -59,28 +61,26 @@ class Campo inherits Propiedad{
 
     method valorTotalDePropiedad(jugador)= rentaFija + self.costoPorEstancias()
 
-    method provincia()= provincia 
-
-    method construirEstancia(duenioDeEstancia){
-        if(provincia.validarConstruccionEn(duenioDeEstancia, self)){
+    method construirEstancia(duenioDeEstancia) {
+        if(provincia.validarConstruccionEn(duenioDeEstancia, self)) {
             cantidadDeEstancias += 1
             duenioDeEstancia.pagarCostoDeEstancia(costoEstancia)
         }
     }
 
-    override method rentaPara(jugadorQueCayo){
-        if(cantidadDeEstancias > 0){
+    override method rentaPara(jugadorQueCayo) {
+        if(cantidadDeEstancias > 0) {
             return (2**cantidadDeEstancias) * rentaFija
         }else{
             return rentaFija * (self.rentaSegunHipoteca())
         }
     }
 
-    method validarRequerimientosDeImperialista(jugador){
-        return (provincia.esDuenio(jugador) or provincia.propiedadesSinDuenio())
+    method validarRequerimientosDeImperialista(jugador) {
+        return (provincia.esDuenioDeAlgunaPropiedad(jugador) or provincia.propiedadesSinDuenio())
     }
 
-    method validarRequerimientosDeGarca(jugador){ //se puede abstraer a Propiedad si tmb abstraemos la agrupacion
+    method validarRequerimientosDeGarca(jugador) { //se puede abstraer a Propiedad si tmb abstraemos la agrupacion
         return provincia.existeOtroDuenioAparteDe(jugador)
     }
     
@@ -91,17 +91,17 @@ class Empresa inherits Propiedad{
 
     method sosEmpresa() = true
 
-    override method rentaPara(jugadorQueCayo){
-        return jugadorQueCayo.tirarDados() * 30000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
-    }
-
-    method valorTotalDePropiedad(jugador){
-        self.rentaPara(jugador)
-    }
-
     method grupoEmpresarial()= grupoEmpresarial
     
     method duenio() =  duenio
+
+    override method rentaPara(jugadorQueCayo) {
+        return jugadorQueCayo.tirarDados() * 30000 * duenio.cantidadDeEmpresas() * self.rentaSegunHipoteca()
+    }
+
+    method valorTotalDePropiedad(jugador) {
+        self.rentaPara(jugador)
+    }
     
     method otroDuenioAparteDe(jugador){
         return !self.esDuenio(jugador) and !self.esDuenio(banco)

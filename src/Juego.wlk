@@ -12,32 +12,15 @@ class Juego {
       }
     }
 
-    method terminar(){
+    method terminar() {
       estaTerminado = true
     }
 
-    method estaTerminado(){
+    method estaTerminado() {
       return estaTerminado
     }
-
     
     method queJuegue(unJugador) {
       unJugador.jugaCon(tablero)
     }
-
-    /*
-  method queJuegue(unJugador) {
-      unJugador.jugaCon(tablero)
-      if(!unJugador.estaEnPrision()){
-        const nuevoCasillero = unJugador.tirarDados()
-        unJugador.actualizarDoblesSeguidos()
-        if(!unJugador.estaEnPrision()){
-          unJugador.moverse(tablero.casillerosDesdeHasta(unJugador.casilleroActual(), nuevoCasillero))
-        }
-      }
-      else{
-        unJugador.tirarDadosEnPrision()
-      }
-    }
-    */
 }

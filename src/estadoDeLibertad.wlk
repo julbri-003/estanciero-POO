@@ -1,11 +1,11 @@
 
 object libre{
 
-    method turnosParaSalir(){
+    method turnosParaSalir() {
       return 0
     }
 
-    method actualizarDoblesSeguidos(tirada, jugador){
+    method actualizarDoblesSeguidos(tirada, jugador) {
       tirada.actualizarDoblesSeguidos(jugador)
     }
 
@@ -17,15 +17,15 @@ object libre{
 class Prisionero{
     var turnosParaSalir
 
-    method turnosParaSalir(numero){
+    method turnosParaSalir(numero) {
       turnosParaSalir = numero
     }
     
-    method turnosParaSalir(){
+    method turnosParaSalir() {
       return turnosParaSalir
     }
 
-    method actualizarDoblesSeguidos(tirada, jugador){
+    method actualizarDoblesSeguidos(tirada, jugador) {
 
       if(tirada.sonDobles()){
         jugador.salirDePrision()
@@ -38,7 +38,7 @@ class Prisionero{
       }
     }
 
-    method moverse(casilleros, jugador){
+    method moverse(casilleros, jugador) {
       //No hace nada
     }
 }

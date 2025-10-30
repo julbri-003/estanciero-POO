@@ -9,7 +9,7 @@ class Casillero{
 }
     
 object salida inherits Casillero{
-    montoACobrar=5000
+    const montoACobrar=5000
 
     override method paso(unJugador){
         unJugador.cobrar(montoACobrar)

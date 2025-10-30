@@ -13,7 +13,7 @@ class Tablero {
       
     }
 
-    method casilleros(casillerosNuevos){
+    method casilleros(casillerosNuevos) {
       casilleros = casillerosNuevos + casilleros
     }
 }

@@ -2,8 +2,8 @@ import Banco.*
 import Casillero.*
 import Estrategias.*
 import Tirada.*
-import excepcion.*
-import estadoDeLibertad.*
+import Excepcion.*
+import EstadoDeLibertad.*
 
 class Jugador{
     var dinero 
@@ -24,27 +24,14 @@ class Jugador{
 
     method casilleroActual() = casilleroActual
 
-    method casilleroActual(casilleroNuevo){casilleroActual = casilleroNuevo}
+    method casilleroActual(casilleroNuevo) {
+      casilleroActual = casilleroNuevo}
 
     method tuNuevoCasilleroEs(casillero){
       self.casilleroActual(casillero)
     }
 
     // === TIRAR DADOS E IR A PRISIÓN ===
-    /*
-    method jugaCon2(tablero){
-       if(!estaEnPrision){
-        const nuevoCasillero = self.tirarDados()
-        self.actualizarDoblesSeguidos()
-        if(!estaEnPrision){
-          self.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero))
-        }
-      }
-      else{
-        self.tirarDadosEnPrision()
-      }
-    }
-    */
 
     method jugaCon(tablero){
       const nuevoCasillero = self.tirarDados() //devuelve numero
@@ -52,35 +39,15 @@ class Jugador{
       estadoDeJugador.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
     }
 
-    method tirarDados() {
-      return tirada.tirar()
-    }
+    method tirarDados() = tirada.tirar()
+    
 
     method actualizarDoblesSeguidos(){
       estadoDeJugador.actualizarDoblesSeguidos(tirada, self)
     }
 
-    method turnosParaSalir(){
-      return estadoDeJugador.turnosParaSalir()
-    }
-/*
-    method actualizarDoblesSeguidos(){
-      tirada.actualizarDoblesSeguidos(self)
-    }
+    method turnosParaSalir() = estadoDeJugador.turnosParaSalir()
 
-    method tirarDadosEnPrision(){
-      tirada.tirar()
-
-      if(tirada.sonDobles()){
-        self.salirDePrision()
-      }else{
-        turnosParaSalir -= 1
-        if(turnosParaSalir == 0){
-            self.salirDePrision()
-        }
-      }
-    }
-*/
     method irAPrision(){
       estaEnPrision = true
       estadoDeJugador = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
@@ -111,9 +78,9 @@ class Jugador{
 
     // === PAGAR E HIPOTECAR ===
 
-    method pagarA(alguien, monto){
-      if(!self.puedePagar(monto)){
-        if(propiedades.isEmpty()){
+    method pagarA(alguien, monto) {
+      if(!self.puedePagar(monto)) {
+        if(propiedades.isEmpty()) {
           self.pagarA(alguien, self.dinero()) //le da todo lo que tiene al acreedor
           throw new NoPuedePagarException() //throw new Exception (message="No lo puede pagar") 
         }
@@ -122,27 +89,26 @@ class Jugador{
           self.pagarA(alguien, monto)
         }
       }
-      if(self.puedePagar(monto)){
+      if(self.puedePagar(monto)) {
         dinero -= monto
         alguien.cobrar(monto)
       }
     }
 
-    method hipotecar(){
+    method hipotecar() {
       const propiedad = propiedades.first()
       propiedades.remove(propiedad)
       banco.hipotecame(propiedad, self)
     }
 
-    method cobrar(monto){
+    method cobrar(monto) {
       dinero += monto
     }
 
-    method puedePagar(monto){
-      return monto <= dinero
-    }
+    method puedePagar(monto) = monto <= dinero
+
     // ===== COMPRAR PROPIEDAD ======
-    //saque banco de las funciones pq es WKO
+    //saque banco de los métodos pq es WKO
     method comprarPropiedadSegunEstrategia(propiedad, precio){
       estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
     }
@@ -171,7 +137,7 @@ class Jugador{
     }
 
     method tieneCampoEn(provincia){
-      return provincia.esDuenio(self)
+      return provincia.esDuenioDeAlgunaPropiedad(self)
     }
     ////////////////////////////////
 

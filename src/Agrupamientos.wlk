@@ -11,7 +11,7 @@ class AgrupamientoDePropiedades{
         return propiedades.map{propiedad => propiedad.duenio()}
     }
 
-    method esDuenio(jugador){
+    method esDuenioDeAlgunaPropiedad(jugador){
         return self.dueniosDePropiedades().contains(jugador)
     }
 
