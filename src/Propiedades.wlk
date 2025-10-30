@@ -71,6 +71,14 @@ class Campo inherits Propiedad{
             return rentaFija * (self.rentaSegunHipoteca())
         }
     }
+
+    method validarRequerimientosDeImperialista(jugador){
+        return (provincia.esDuenio(jugador) or provincia.camposSinDuenio())
+    }
+
+    method validarRequerimientosDeGarca(jugador){
+        return provincia.existeOtroDuenioAparteDe(jugador)
+    }
     
 }
 
@@ -101,17 +109,18 @@ class Provincia{
         return campos.map{campo => campo.duenio()}
     }
 
-    method soyDuenio(jugador){
+    method esDuenio(jugador){
         return self.dueniosDeCampos().contains(jugador)
     }
 
-    method hayOtroDuenio(){
-        return self.dueniosDeCampos().any{duenio => duenio != banco}
+    method existeOtroDuenioAparteDe(jugador){
+        return self.dueniosDeCampos().any{duenio => duenio != banco and duenio != jugador}
     }
 
-    method camposLibres(){
+    method camposSinDuenio(){
         return self.dueniosDeCampos().all{duenio => duenio == banco}
     }
+
 }
 
 const gobierno = new GrupoEmpresarial()
@@ -133,21 +142,41 @@ class Empresa inherits Propiedad{
     
     method duenio() =  duenio
 
-    method sinDuenio()= self.duenio() == banco
+    method sinDuenio(){
+        return self.duenio() == banco
+    }
     
     method otroDuenioAparteDe(jugador){
-        return (self.duenio()!= jugador) && !self.sinDuenio()
+        return self.noEsDuenio(jugador) and !self.sinDuenio()
+    }
+
+    method noEsDuenio(jugador){
+        return self.duenio() != jugador
+    }
+
+    method validarRequerimientosDeImperialista(jugador){
+        return grupoEmpresarial.empresasSinDuenio()
+    }
+
+    method validarRequerimientosDeGarca(jugador){
+        return grupoEmpresarial.existeOtroDuenioAparteDe(jugador)
     }
 }
 
 class GrupoEmpresarial{
-    var empresasEnJuego=#{}
+    var empresasEnJuego=[]
 
     method empresasSinDuenio(){
         return empresasEnJuego.all{empresa => empresa.sinDuenio()}
     }
 
+    method empresasEnJuego()= empresasEnJuego
+
     method existeOtroDuenioAparteDe(jugador) {
       return empresasEnJuego.any{empresa => empresa.otroDuenioAparteDe(jugador)}
+    }
+
+    method sumaEmpresas(empresas){
+        empresasEnJuego = (empresas) 
     }
 }

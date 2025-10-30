@@ -6,7 +6,7 @@ class Standard{
     }
 }
 
-class Garca{
+class Garca2{
     method comprarPropiedad(propiedad, precio, jugador){
         if(propiedad.sosEmpresa()) {
             if(propiedad.grupoEmpresarial().existeOtroDuenioAparteDe(jugador)){
@@ -23,7 +23,15 @@ class Garca{
     }
 }
 
-class Imperialista{
+class Garca{
+    method comprarPropiedad(propiedad, precio, jugador){
+        if(propiedad.validarRequerimientosDeGarca(jugador)) {
+            jugador.comprarPropiedad(propiedad, precio)
+        }else{}
+    }
+}
+
+class Imperialista2{
     method comprarPropiedad(propiedad, precio, jugador){
         if(propiedad.sosEmpresa() && propiedad.grupoEmpresarial().empresasSinDuenio()){
             jugador.comprarPropiedad(propiedad, precio)
@@ -33,5 +41,13 @@ class Imperialista{
                 jugador.comprarPropiedad(propiedad, precio)
             }
         }
+    }
+}
+class Imperialista{
+    method comprarPropiedad(propiedad, precio, jugador){
+        if(propiedad.validarRequerimientosDeImperialista(jugador)){
+            jugador.comprarPropiedad(propiedad, precio)
+        }
+        else{} 
     }
 }

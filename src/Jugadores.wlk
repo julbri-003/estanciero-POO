@@ -1,6 +1,7 @@
 import Banco.*
 import Casillero.*
 import Estrategias.*
+import Tirada.*
 
 class Jugador{
   var dinero 
@@ -8,7 +9,7 @@ class Jugador{
   var casilleroActual = 0 //tendria q ser el primero
   const property tirada = new Tirada()
   var property enPrision = false
-  var turnosParaSalir = 0
+  var property turnosParaSalir = 0
   var estrategiaDeCompra = new Standard()
 
   method tirada()=tirada
@@ -23,70 +24,19 @@ class Jugador{
 
   method casilleroActual(casilleroNuevo){casilleroActual = casilleroNuevo}
 
+  method tuNuevoCasilleroEs(casillero){
+    self.casilleroActual(casillero)
+  }
+
 // === TIRAR DADOS E IR A PRISIÓN ===
 
   method tirarDados() {
     return tirada.tirar()
   }
 
-  method controlarDobles(){
-    tirada.controlarDobles()
+  method actualizarDoblesSeguidos(){
+    tirada.actualizarDoblesSeguidos()
   }
-
-///////////////////////////
- /* method tirarDados3() {
-    valor1 = dado1.tirar()
-    valor2  = dado2.tirar()
-  
-    return valor1 + valor2
-  }
-
-  method controlarDobles3(){
-    if(valor1 == valor2){
-      doblesSeguidos += 1
-      if(doblesSeguidos == 2){
-        self.irAPrision()
-      }
-    }else{
-      doblesSeguidos = 0
-    }
-  }
-////////////////////////
-  method tirarDados2() {
-    valor1 = dado1.tirar()
-    valor2 = dado2.tirar()
-
-    self.controlarDobles(dado1, dado2)
-    return dado1 + dado2
-  }
-
-  method controlarDobles(dadoA, dadoB){
-    if(dadoA == dadoB){
-      doblesSeguidos += 1
-      if(doblesSeguidos == 2){
-        self.irAPrision()
-      }
-    }else{
-      doblesSeguidos = 0
-    }
-  }
-  //////////////////////////
-  method tirarDados() {
-    valor1 = dado1.tirar()
-    valor2 = dado2.tirar()
-
-    if(valor1 == valor2){
-      doblesSeguidos += 1
-      if(doblesSeguidos == 2){
-        self.irAPrision()
-      }else{
-        return (valor1 + valor2) 
-      }
-    }else{
-      doblesSeguidos = 0
-      return (valor1 + valor2) 
-    }
-  }*/
 
   method tirarDadosEnPrision(){
     tirada.tirar()
@@ -202,43 +152,4 @@ class Jugador{
     return propiedades.count{propiedad => propiedad.sosEmpresa()}
   }
    
-}
-
-class Tirada{
-  const dado1 = new Dado()
-  const dado2 = new Dado()
-  var primerValor = 0
-  var segundoValor = 0
-  var doblesSeguidos = 0
-
-  method primerValor(numero) { primerValor = numero}
-
-  method segundoValor(numero) { segundoValor = numero}
-  
-  method doblesSeguidos() = doblesSeguidos
-
-  method tirar(){
-    primerValor = dado1.tirar()
-    segundoValor = dado1.tirar()
-    return  primerValor + segundoValor
-  }
-
-  method controlarDobles(unJugador){
-    if(self.sonDobles()){
-      doblesSeguidos += 1
-      if(doblesSeguidos == 2){
-        unJugador.irAPrision()
-      }
-    }else{
-      doblesSeguidos = 0
-    }
-  }
-
-  method sonDobles(){
-    return primerValor ==  segundoValor
-  }
-}
-
-class Dado {
-  method tirar() = 1.randomUpTo(7)  
 }

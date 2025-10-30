@@ -1,9 +1,11 @@
 class Casillero{
     method paso(unJugador){} 
 
-    method cayo(unJugador){}
+    method cayo(unJugador){
+        unJugador.tuNuevoCasilleroEs(self)
+    }
 }
-
+    
 object salida inherits Casillero{
 
     override method paso(unJugador){
