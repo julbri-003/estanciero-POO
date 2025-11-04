@@ -4,7 +4,7 @@ import src.Propiedades.*
 import src.Juego.*
 import src.Tablero.*
 import src.Estrategias.*
-import src.Excepcion.*
+import src.excepcion.*
 import src.Casillero.*
 import src.Tirada.*
 import src.Agrupamientos.*

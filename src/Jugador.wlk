@@ -2,7 +2,7 @@ import Banco.*
 import Casillero.*
 import Estrategias.*
 import Tirada.*
-import Excepcion.*
+import excepcion.*
 import estadoDeLibertad.*
 
 class Jugador {
