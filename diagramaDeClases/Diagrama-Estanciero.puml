@@ -1,0 +1,219 @@
+@startuml
+skinparam classAttributeIconSize 0
+'' JUGADOR
+class Jugador {
+  dinero
+  casilleroActual : Casillero
+  estadoLibertad : EstadoDeLibertad
+  propiedades : Set<Propiedad>
+  estrategiaCompra : EstrategiaDeCompra
+  tirada : Tirada
+  casilleroActual()
+  tuNuevoCasilleroEs()
+  juegaCon()
+  tirarDados()
+  actualizarDoblesSeguidos()
+  turnosParaSalir()
+  irAPrision()
+  salirDePrision()
+  estaEnPrision()
+  moverse()
+  pagarA()
+  hipotecar()
+  cobrar()
+  puedePagar()
+  comprarPropiedadSegunEstrategia()
+  comprarPropiedad()
+  adquirirPropiedad()
+  garcarizate()
+  imperializate()
+  standarizate()
+  pagarCostoDeEstancia()
+  cantidadDeEmpresas()
+}
+
+''ESTRATEGIAS
+abstract class EstrategiaDeCompra {
+  comprarPropiedad()
+}
+
+object Standard {
+  comprarPropiedad()
+}
+
+object Garca {
+  comprarPropiedad()
+}
+
+object Imperialista {
+  comprarPropiedad()
+}
+
+EstrategiaDeCompra <|-- Standard
+EstrategiaDeCompra <|-- Garca
+EstrategiaDeCompra <|-- Imperialista
+Jugador --* EstrategiaDeCompra
+
+abstract class EstadoDeLibertad {
+  actualizarDoblesSeguidos()
+  moverse()
+  turnosParaSalir()
+}
+
+object Libre {
+  turnosParaSalir()
+}
+
+class Prisionero {
+  turnosParaSalir
+  turnosParaSalir()
+}
+
+EstadoDeLibertad <|-- Libre
+EstadoDeLibertad <|-- Prisionero
+Jugador --* EstadoDeLibertad
+
+''Propiedades
+abstract class Propiedad {
+  duenio : Jugador
+  hipotecada
+  cayo()
+  rentaPara()
+  cambiarDuenio()
+  rentaSegunHipoteca()
+  fuisteHipotecada()
+
+}
+
+class Campo {
+  rentaFija
+  costoEstancia
+  cantidadDeEstancias
+  provincia : Provincia
+  sosEmpresa()
+  costoPorEstancia()
+  valorTotalDePropiedad()
+  construirEstancia()
+  rentaPara()
+  validarRequerimientosDeImperialista()
+  validarRequerimientosDeGarca()
+}
+
+class Empresa {
+  grupoEmpresarial : GrupoEmpresarial
+  sosEmpresa()
+  rentaPara()
+  valorTotalDePropiedad()
+  otroDuenioAparteDe()
+  esDuenio()
+  validarRequerimientosDeImperialista()
+  validarRequerimientosDeGarca()
+}
+
+Propiedad <|-- Campo
+Propiedad <|-- Empresa
+Jugador  -->"*" Propiedad
+
+' Agrupaciones
+abstract class AgrupamientoDePropiedades {
+  propiedades : Set<Propiedad>
+  sumarPropiedades()
+  dueniosDePropiedades()
+  esDuenio()
+  existeOtroDuenioAparteDe()
+  propiedadesSinDuenio()
+}
+
+class Provincia {
+  validarConstruccionEn()
+  monopolioDe()
+  construccionPareja()
+}
+
+class GrupoEmpresarial {
+
+}
+
+AgrupamientoDePropiedades <|-- Provincia
+AgrupamientoDePropiedades <|-- GrupoEmpresarial
+Provincia  -->"*"Campo
+GrupoEmpresarial  -->"*" Empresa
+
+
+class Juego {
+  tablero : Tablero
+  estaTerminado
+  jugadores : List<Jugador>
+  empezar()
+  terminar()
+  queJuegue()
+}
+
+Juego  --> Tablero
+Juego  -->"*" Jugador
+
+class Tablero {
+  casilleros : Set<Casillero>
+  casillerosDesdeHasta()
+  casillerosDesde()
+}
+
+Tablero --> "*" Casillero
+
+object Banco {
+  propiedades : Set<Propiedad>
+  pagarA()
+  cobrar()
+  adquirirPropiedad()
+  venderPropiedad()
+  hipotecame()
+}
+
+Banco  -->"*" Propiedad
+Jugador --> Banco
+
+
+abstract class Casillero {
+  paso()
+  cayo()
+}
+
+Casillero <|-- Propiedad
+Jugador --> Casillero
+
+class Premio {
+  montoDePremio 
+  cayo()
+}
+
+object Prision{
+}
+
+object Salida {
+  montoACobrar
+  paso()
+}
+
+class Tirada {
+  dado1 : Dado
+  dado2 : Dado
+  primerValor
+  segundoValor
+  doblesSeguido
+  tirar()
+  actualizarDoblesSeguidos()
+  sonDobles()
+}
+
+class Dado{
+  tirar()
+}
+
+Tirada <-- Jugador
+Tirada --> "2" Dado
+
+Casillero <|-- Prision
+Jugador --> Prision
+Casillero <|-- Premio
+Casillero <|-- Salida
+@enduml
