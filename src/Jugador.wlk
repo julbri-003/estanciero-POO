@@ -2,15 +2,16 @@ import Banco.*
 import Casillero.*
 import Estrategias.*
 import Tirada.*
-import excepcion.*
-import estadoDeLibertad.*
+import Excepcion.*
+import EstadoDeLibertad.*
 
 class Jugador {
     var dinero 
     var propiedades = []
-    var casilleroActual = 0 //tendria q ser el primero
-    const property tirada = new Tirada()
-    var estadoDeLibertad = libre
+    var casilleroActual = salida //tendria q ser el primero
+    const tirada = new Tirada()
+    var estadoDeLibertad = new Libre()
+    var enPrision = false
     var estrategiaDeCompra = standard
 
     method tirada()=tirada
@@ -23,23 +24,19 @@ class Jugador {
 
     method casilleroActual() = casilleroActual
 
-    method casilleroActual(casilleroNuevo) {
-      casilleroActual = casilleroNuevo}
-
-    method tuNuevoCasilleroEs(casillero) {
-      self.casilleroActual(casillero)
+    method casilleroActual(casilleroNuevo) { //para tests
+      casilleroActual = casilleroNuevo
     }
 
     method estaEnPrision(){
-      return not(estadoDeLibertad == libre)
+      return enPrision //para tests
     }
 
     // === TIRAR DADOS E IR A PRISIÓN ===
-
     method jugaCon(tablero) {
-      const nuevoCasillero = self.tirarDados() //devuelve numero
+      const numeroDeMovimientos = self.tirarDados()
       self.actualizarDoblesSeguidos() //si está en prision se fija si puede salir, si esta Libre se fija los dobles para ir preso
-      estadoDeLibertad.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), nuevoCasillero), self) //si esta libre se mueve, si esta preso no hace nada
+      estadoDeLibertad.moverse(tablero.casillerosDesdeHasta(self.casilleroActual(), numeroDeMovimientos), self) //si esta libre se mueve, si esta preso no hace nada
     }
 
     method tirarDados() = tirada.tirar()
@@ -49,51 +46,58 @@ class Jugador {
       estadoDeLibertad.actualizarDoblesSeguidos(tirada, self)
     }
 
+    method doblesSeguidos() = estadoDeLibertad.doblesSeguidos() //para tests
+
     method turnosParaSalir() = estadoDeLibertad.turnosParaSalir()
 
     method irAPrision() {
-      estadoDeLibertad = new Prisionero(turnosParaSalir = 3) //estaEnPrision = true
-      self.casilleroActual(prision)
+      estadoDeLibertad = new Prisionero() 
+      enPrision = true
+      self.caerEn(prision)
     }
 
     method salirDePrision() {
-      estadoDeLibertad = libre //se queda en el casillero pero ya no es prisionero
+      enPrision = false
+      estadoDeLibertad = new Libre() //se queda en el casillero pero ya no es prisionero
     }
 
     // === MOVERSE EN TABLERO ===
 
     method moverse(casilleros) {
       self.pasarPorTodos(casilleros)
-      self.caerEnElUltimo(casilleros)
+      self.caerEn(casilleros.last())
     }
 
     method pasarPorTodos(casilleros) {
       casilleros.forEach({casillero => casillero.paso(self)})
     }
 
-    method caerEnElUltimo(casilleros) {
-      casilleros.last().cayo(self)
-      casilleroActual = casilleros.last()
+    method caerEn(casillero){
+      casillero.cayo(self)
+      self.casilleroActual(casillero)
     }
-
 
     // === PAGAR E HIPOTECAR ===
 
     method pagarA(alguien, monto) {
       if(!self.puedePagar(monto)) {
         if(propiedades.isEmpty()) {
-          self.pagarA(alguien, self.dinero()) //le da todo lo que tiene al acreedor
-          throw new NoPuedePagarException() //throw new Exception (message="No lo puede pagar") 
+          self.daTodoA(alguien) 
         }
         else{
           self.hipotecar()
           self.pagarA(alguien, monto)
         }
       }
-      if(self.puedePagar(monto)) {
+      else {
         dinero -= monto
         alguien.cobrar(monto)
       }
+    }
+
+    method daTodoA(alguien){
+        self.pagarA(alguien, self.dinero()) //le da todo lo que tiene al acreedor
+        throw new NoPuedePagarException() 
     }
 
     method hipotecar() {
@@ -110,6 +114,13 @@ class Jugador {
 
     // ===== COMPRAR PROPIEDAD ======
     //saque banco de los métodos pq es WKO
+
+    method cayo(unJugador, propiedad){
+      if (unJugador != self){
+        unJugador.pagarA(self, propiedad.rentaPara(unJugador))
+      }
+    } 
+
     method comprarPropiedadSegunEstrategia(propiedad, precio) {
       estrategiaDeCompra.comprarPropiedad(propiedad, precio, self)
     }

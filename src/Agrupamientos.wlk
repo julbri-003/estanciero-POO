@@ -23,7 +23,6 @@ class AgrupamientoDePropiedades {
         return self.dueniosDePropiedades().all{duenio => duenio == banco}
     }
 
-
 }
 
 
@@ -31,7 +30,7 @@ class Provincia inherits AgrupamientoDePropiedades {
 
     method campos() = propiedades
 
-    method validarConstruccionEn(duenio, campo) =
+    method cumpleConstruccionEn(duenio, campo) =
     self.monopolioDe(duenio) && self.construccionPareja(campo)
     
     

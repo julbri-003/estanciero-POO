@@ -6,10 +6,9 @@ object standard { //pueden ser objetos pq son stateless heredan de la c.a. Estra
     }
 }
 
-
 object garca {
     method comprarPropiedad(propiedad, precio, jugador) {
-        if(propiedad.validarRequerimientosDeGarca(jugador)) {
+        if(propiedad.cumpleRequerimientosDeGarca(jugador)) {
             jugador.comprarPropiedad(propiedad, precio)
         }
     }
@@ -17,7 +16,7 @@ object garca {
 
 object imperialista {
     method comprarPropiedad(propiedad, precio, jugador) {
-        if(propiedad.validarRequerimientosDeImperialista(jugador)) {
+        if(propiedad.cumpleRequerimientosDeImperialista(jugador)) {
             jugador.comprarPropiedad(propiedad, precio)
         }
     }

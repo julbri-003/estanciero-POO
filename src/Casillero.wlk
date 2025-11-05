@@ -4,7 +4,7 @@ class Casillero {
     } 
 
     method cayo(unJugador) {
-        unJugador.tuNuevoCasilleroEs(self)
+        //No hace nada
     }
 }
     
@@ -20,14 +20,11 @@ class Premio inherits Casillero {
     const montoDePremio 
 
     override method cayo(unJugador) {
-        super(unJugador) //para cambiar el casillero
         unJugador.cobrar(montoDePremio)
     }
 }
 
 const premioGanadero = new Premio(montoDePremio=2500)
 
-object prision inherits Casillero {
-
-}
+object prision inherits Casillero {}
 

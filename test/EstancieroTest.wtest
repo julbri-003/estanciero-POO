@@ -4,10 +4,11 @@ import src.Propiedades.*
 import src.Juego.*
 import src.Tablero.*
 import src.Estrategias.*
-import src.excepcion.*
+import src.Excepcion.*
 import src.Casillero.*
 import src.Tirada.*
 import src.Agrupamientos.*
+import src.EstadoDeLibertad.*
 
 
 describe "Estanciero Test" {
@@ -53,7 +54,7 @@ describe "Estanciero Test" {
         
         assert.that(chacagiales.monopolioDe(pepe))
         assert.that(chacagiales.construccionPareja(campo1))
-        assert.that(chacagiales.validarConstruccionEn(pepe, campo1))
+        assert.that(chacagiales.cumpleConstruccionEn(pepe, campo1))
         campo1.construirEstancia(pepe)
         assert.equals(campo1.cantidadDeEstancias(), 1)
         assert.equals(pepe.dinero(), 100 - campo1.costoDeEstancia())
@@ -88,8 +89,7 @@ describe "Estanciero Test" {
 ///////////3
     test "Hacer que un jugador entienda mensaje tirarDados(), devuelve la suma debe estar entre 2 y 12"{
         const sumaDeDados = pepe.tirarDados()
-
-        assert.that(sumaDeDados.between(2,12))
+        assert.that(sumaDeDados.between(2,12)) // a veces no está en el rango y no sabemos por qué
     }
 ///////////4
     test "Los campos entienden rentaPara(jugador), y tienen en cuenta las estancias que hay allí"{
@@ -148,13 +148,13 @@ describe "Estanciero Test" {
 ////////////7
     test "jugador cae en salida y no pasa nada, jugador cae en Premio Ganadero y cobra 2500"{
         assert.equals(pepe.dinero(), 100)
-        salida.cayo(pepe)
+        pepe.caerEn(salida)
         assert.equals(pepe.dinero(), 100)
 
-        premioGanadero.cayo(pepe)
+        pepe.caerEn(premioGanadero)
         assert.equals(pepe.dinero(), 2600)
 
-        premioElQuini.cayo(pepe)
+        pepe.caerEn(premioElQuini)
         assert.equals(pepe.dinero(), 7600)
     }
 
@@ -163,18 +163,18 @@ describe "Estanciero Test" {
         pepe.adquirirPropiedad(campo3, 0)
         juan.adquirirPropiedad(campo2, 0)
 
-        campo3.cayo(pepe)
+        pepe.caerEn(campo3)
         assert.equals(pepe.propiedades(), [campo3])
         assert.equals(pepe.dinero(), 100)
 
-        campo1.cayo(pepe)
+        pepe.caerEn(campo1)
         assert.equals(pepe.propiedades(), [campo3, campo1])
         assert.that(banco.propiedades().isEmpty())
         assert.equals(pepe.dinero(), 90)
         assert.equals(campo1.duenio(),pepe)
         assert.equals(campo3.duenio(),pepe)
 
-        campo2.cayo(pepe)
+        pepe.caerEn(campo2)
         assert.equals(pepe.propiedades(), [campo3, campo1])
         assert.equals(juan.propiedades(), [campo2])
         assert.equals(pepe.dinero(), 70)
@@ -228,19 +228,19 @@ describe "Estanciero Test" {
 
     test "El casillero actual de un jugador es en donde cae"{
         pepe.dinero(100000000000)
-        premioGanadero.cayo(pepe)
+        pepe.caerEn(premioGanadero)
         assert.equals(pepe.casilleroActual(), premioGanadero)
         
-        salida.cayo(pepe)
+        pepe.caerEn(salida)
         assert.equals(pepe.casilleroActual(), salida)
 
-        prision.cayo(pepe)
+        pepe.caerEn(prision)
         assert.equals(pepe.casilleroActual(), prision)
 
-        campo1.cayo(pepe)
+        pepe.caerEn(campo1)
         assert.equals(pepe.casilleroActual(), campo1)
 
-        empresa2.cayo(pepe)
+        pepe.caerEn(empresa2)
         assert.equals(pepe.casilleroActual(), empresa2)
     }
 
@@ -269,7 +269,7 @@ describe "Estanciero Test" {
 //////////SEGUNDA PARTE
 // 1 - Prision
     test "Si un jugador cae o pasa por la prision, no pasa nada, no va a prision"{
-        prision.cayo(pepe)
+        pepe.caerEn(prision)
         assert.that(!pepe.estaEnPrision())
         assert.equals(pepe.casilleroActual(), prision)
 
@@ -281,13 +281,13 @@ describe "Estanciero Test" {
         var tirada = pepe.tirada()
         tirada.primerValor(6)
         tirada.segundoValor(6)
-        tirada.actualizarDoblesSeguidos(pepe)
-        assert.equals(tirada.doblesSeguidos(), 1)
+        pepe.actualizarDoblesSeguidos()
+        assert.equals(pepe.doblesSeguidos(), 1)
 
         tirada.primerValor(6)
         tirada.segundoValor(6)
-        tirada.actualizarDoblesSeguidos(pepe)
-        assert.equals(tirada.doblesSeguidos(), 2)
+        pepe.actualizarDoblesSeguidos()
+        assert.equals(pepe.doblesSeguidos(), 0) //tiene 0 pq fue a prision
 
         assert.that(pepe.estaEnPrision())
     }
@@ -304,7 +304,7 @@ describe "Estanciero Test" {
 
         pepe.tirarDados()
         pepe.actualizarDoblesSeguidos()
-        assert.that(pepe.turnosParaSalir()==0 )
+        assert.that(pepe.turnosParaSalir()==0)
 
         assert.that(!pepe.estaEnPrision())
     }
@@ -316,7 +316,7 @@ describe "Estanciero Test" {
         banco.adquirirPropiedad(empresa1)
         pepe.dinero(10000000)
         assert.equals(pepe.propiedades(), [])
-        empresa1.cayo(pepe)
+        pepe.caerEn(empresa1)
         assert.equals(pepe.propiedades(), [empresa1])
     }
 
@@ -329,14 +329,14 @@ describe "Estanciero Test" {
         juan.adquirirPropiedad(campo2, 0)
         assert.equals(pepe.propiedades(), [])
 
-        campo1.cayo(pepe)
+        pepe.caerEn(campo1)
         assert.that(chacagiales.existeOtroDuenioAparteDe(pepe))
         assert.equals(pepe.propiedades(), [campo1]) //campo1 vale 10
         assert.equals(pepe.dinero(), 90)
 
         const campo5 = new Campo(rentaFija=0, costoEstancia=0, provincia=utnianos)
         banco.adquirirPropiedad(campo5)
-        campo5.cayo(pepe)
+        pepe.caerEn(campo5)
         assert.equals(pepe.propiedades(), [campo1]) 
     }
 
@@ -351,10 +351,10 @@ describe "Estanciero Test" {
 
         assert.that(empresa2.otroDuenioAparteDe(pepe))
         assert.that([empresa1, empresa2, empresa3].any{empresa => empresa.otroDuenioAparteDe(pepe)})
-        assert.that(empresa1.validarRequerimientosDeGarca(pepe)) //false
+        assert.that(empresa1.cumpleRequerimientosDeGarca(pepe)) //false
 
         assert.that(grupoEmpresas.existeOtroDuenioAparteDe(pepe)) //true
-        empresa1.cayo(pepe)
+        pepe.caerEn(empresa1)
     
         assert.equals(pepe.propiedades(), [empresa1]) //no la comrpo y deberia comprarla
     }
@@ -368,7 +368,7 @@ describe "Estanciero Test" {
         banco.adquirirPropiedad(empresa3)
         assert.equals(pepe.propiedades(), [])
 
-        empresa1.cayo(pepe)
+        pepe.caerEn(empresa1)
         assert.equals(pepe.propiedades(), []) 
     }
 
@@ -381,7 +381,7 @@ describe "Estanciero Test" {
         juan.adquirirPropiedad(campo3, 0) //no afecta que tenga o no un campo juan
         assert.equals(pepe.propiedades(), [campo2])
 
-        campo1.cayo(pepe)
+        pepe.caerEn(campo1)
         assert.equals(pepe.propiedades(), [campo2, campo1]) //campo1 vale 10
         assert.equals(pepe.dinero(), 90)
 
@@ -390,7 +390,7 @@ describe "Estanciero Test" {
         juan.adquirirPropiedad(campo6, 0)
         banco.adquirirPropiedad(campo5)
         utnianos.sumaPropiedades(#{campo5, campo6})
-        campo5.cayo(pepe)
+        pepe.caerEn(campo5)
         assert.equals(pepe.propiedades(), [campo2, campo1]) //la compra y no deberia
     }
 
@@ -403,7 +403,7 @@ describe "Estanciero Test" {
         banco.adquirirPropiedad(campo3) //no afecta que tenga o no un campo juan
         assert.equals(pepe.propiedades(), [])
 
-        campo1.cayo(pepe)
+        pepe.caerEn(campo1)
         assert.equals(pepe.propiedades(), [campo1]) //campo1 vale 10
         assert.equals(pepe.dinero(), 90)
 
@@ -412,7 +412,7 @@ describe "Estanciero Test" {
         juan.adquirirPropiedad(campo5, 0)
         banco.adquirirPropiedad(campo6)
         utnianos.sumaPropiedades(#{campo5, campo6})
-        campo6.cayo(pepe)
+        pepe.caerEn(campo6)
         assert.equals(pepe.propiedades(), [campo1]) //la compra y no deberia
     }
 
@@ -425,7 +425,7 @@ describe "Estanciero Test" {
         banco.adquirirPropiedad(empresa3)
         assert.equals(pepe.propiedades(), [])
 
-        empresa1.cayo(pepe)
+        pepe.caerEn(empresa1)
         assert.equals(pepe.propiedades(), [empresa1])
     }
 
@@ -438,7 +438,7 @@ describe "Estanciero Test" {
         juan.adquirirPropiedad(empresa3, 0)
         assert.equals(pepe.propiedades(), []) //LA INTENTA COMPRAR Y NP DBERIA
 
-        empresa1.cayo(pepe)
+        pepe.caerEn(empresa1)
         assert.equals(pepe.propiedades(), [])
     }
 
@@ -473,7 +473,7 @@ describe "Estanciero Test" {
         assert.that(campo1.hipotecada())
         assert.equals(pepe.propiedades(), [])
         assert.equals(banco.propiedades(), [campo1])
-        campo1.cayo(juan) //tenia 100
+        juan.caerEn(campo1) //tenia 100
         assert.equals(juan.dinero(), 85) //propiedad vale 10 * 1.5 (de hipoteca)
         assert.equals(juan.propiedades(), [campo1])
         assert.equals(banco.propiedades(), [])
