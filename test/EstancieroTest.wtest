@@ -4,11 +4,11 @@ import src.Propiedades.*
 import src.Juego.*
 import src.Tablero.*
 import src.Estrategias.*
-import src.Excepcion.*
 import src.Casillero.*
 import src.Tirada.*
 import src.Agrupamientos.*
-import src.EstadoDeLibertad.*
+import src.estadoDeLibertad.*
+import src.excepcion.*
 
 
 describe "Estanciero Test" {
